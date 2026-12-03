@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Atlas: Self-hosted uptime monitor and status page for yudistira.dev">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070a14"/>
+      <stop offset="55%" stop-color="#0e1428"/>
+      <stop offset="100%" stop-color="#090d1a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="48%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glow)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="19" fill="none" stroke="#1e2842" stroke-width="1.5"/>
+
+  <!-- Subtle starfield -->
+  <g fill="#c7d2fe" opacity="0.45">
+    <circle cx="110" cy="54" r="1.2"/>
+    <circle cx="290" cy="40" r="1"/>
+    <circle cx="520" cy="64" r="1.4"/>
+    <circle cx="710" cy="44" r="1"/>
+    <circle cx="1095" cy="58" r="1.5"/>
+    <circle cx="1130" cy="240" r="1.2"/>
+    <circle cx="640" cy="272" r="1.1"/>
+  </g>
+
+  <!-- Saturn ring & shepherd moon motif -->
+  <g transform="translate(920, 160)">
+    <ellipse cx="0" cy="6" rx="190" ry="44" transform="rotate(-17)" fill="none" stroke="#818cf8" stroke-opacity="0.35" stroke-width="2"/>
+    <ellipse cx="0" cy="6" rx="152" ry="33" transform="rotate(-17)" fill="none" stroke="#818cf8" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="5 7"/>
+    <circle cx="0" cy="0" r="56" fill="url(#planet)"/>
+    <path d="M-175,58 C-110,72 18,48 122,8 C162,-8 182,-24 186,-36" fill="none" stroke="#c7d2fe" stroke-opacity="0.78" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="136" cy="-54" r="9" fill="#34d399"/>
+    <circle cx="136" cy="-54" r="16" fill="#34d399" fill-opacity="0.2"/>
+  </g>
+
+  <!-- Typography -->
+  <g transform="translate(76, 86)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+    <rect x="0" y="-22" width="194" height="26" rx="13" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.4"/>
+    <circle cx="16" cy="-9" r="4.5" fill="#34d399"/>
+    <text x="30" y="-4" fill="#6ee7b7" font-size="12.5" font-weight="600" letter-spacing="0.4">ALL SYSTEMS OPERATIONAL</text>
+
+    <text x="0" y="64" fill="#f8fafc" font-size="58" font-weight="700" letter-spacing="-1.5">Atlas</text>
+    <text x="0" y="102" fill="#94a3c4" font-size="19" font-weight="400">Self-hosted uptime monitor, Discord alerter &amp; public status page</text>
+    <text x="0" y="132" fill="#818cf8" font-size="15" font-weight="600" letter-spacing="0.6">status.yudistira.dev · SQLite WAL · Single Container</text>
+
+    <!-- Mini 90-day uptime bar accent -->
+    <g transform="translate(0, 154)">
+      <rect x="0" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="12" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="24" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="36" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="48" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="60" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="72" y="0" width="8" height="20" rx="2" fill="#f59e0b"/>
+      <rect x="84" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="96" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="108" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="120" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="132" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="144" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="156" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="168" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="180" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="192" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="204" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <text x="224" y="15" fill="#94a3c4" font-size="13" font-weight="500">99.98% uptime</text>
+    </g>
+  </g>
+</svg>

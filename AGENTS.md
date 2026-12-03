@@ -10,12 +10,12 @@ runtime dependencies (no MySQL, no Redis, no Nginx). **Read this file fully befo
 
 | Area | Status |
 | --- | --- |
-| **Active phase** | **Phase 1 — Workspace scaffold** (pnpm workspace, TS 6, ESLint 10, Vitest, CI) |
-| Shared (`shared/`) | Skeleton ready; Zod contracts coming in Phase 2 |
-| Backend (`backend/`) | Skeleton ready; storage, pure logic, checker, alerts, and API coming in Phases 2–7 |
-| Frontend (`frontend/`) | Skeleton ready; celestial status page coming in Phase 8 |
-| Deployment (`deploy/`) | Planned for Phase 9 (`127.0.0.1:2424:3000`, `atlas_data`, external `atlas_net`) |
-| Quality gate | `pnpm check` green |
+| **Active phase** | **v1 Complete** (Phases 1–10 implemented; E2E verified) |
+| Shared (`shared/`) | Zod contracts (`api.ts`, `status.ts`, `config.ts`, `constants.ts`) consumed by backend & frontend |
+| Backend (`backend/`) | Fastify 5 API, `node:sqlite` WAL storage + 30d/400d retention, pure domain logic, HTTP/heartbeat checker & scheduler, Discord webhook + external heartbeat, SVG badges |
+| Frontend (`frontend/`) | Celestial status page (Vite 8 + React 19 + Tailwind v4, Zero-FOUC dark/light, 90d bar, 24h sparklines, ~73.5 kB gzip JS) |
+| Deployment (`deploy/`) | Multi-stage `node:24-slim` Dockerfile + `deploy/docker-compose.yml` (`127.0.0.1:2424:3000`, `atlas_data`, external `atlas_net`) |
+| Quality gate | `pnpm check` green (45 backend tests, 4 frontend tests, 0 lint warnings) |
 
 **Out of scope for v1:** admin UI or login, multi-user accounts, email/SMS/Telegram alerts from Atlas,
 TCP/ping/DNS/TLS checks, maintenance windows, multi-region probes, status-page subscriptions.

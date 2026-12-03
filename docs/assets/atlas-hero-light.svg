@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Atlas: Self-hosted uptime monitor and status page for yudistira.dev">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f9fd"/>
+      <stop offset="55%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#f5f7fb"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#c7d2fe"/>
+      <stop offset="52%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="19" fill="none" stroke="#dde3f0" stroke-width="1.5"/>
+
+  <g transform="translate(920, 160)">
+    <ellipse cx="0" cy="6" rx="190" ry="44" transform="rotate(-17)" fill="none" stroke="#4f46e5" stroke-opacity="0.3" stroke-width="2"/>
+    <ellipse cx="0" cy="6" rx="152" ry="33" transform="rotate(-17)" fill="none" stroke="#4f46e5" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="5 7"/>
+    <circle cx="0" cy="0" r="56" fill="url(#planet)"/>
+    <path d="M-175,58 C-110,72 18,48 122,8 C162,-8 182,-24 186,-36" fill="none" stroke="#4f46e5" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="136" cy="-54" r="9" fill="#059669"/>
+    <circle cx="136" cy="-54" r="16" fill="#10b981" fill-opacity="0.18"/>
+  </g>
+
+  <g transform="translate(76, 86)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+    <rect x="0" y="-22" width="194" height="26" rx="13" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <circle cx="16" cy="-9" r="4.5" fill="#059669"/>
+    <text x="30" y="-4" fill="#047857" font-size="12.5" font-weight="600" letter-spacing="0.4">ALL SYSTEMS OPERATIONAL</text>
+
+    <text x="0" y="64" fill="#0f172a" font-size="58" font-weight="700" letter-spacing="-1.5">Atlas</text>
+    <text x="0" y="102" fill="#475569" font-size="19" font-weight="400">Self-hosted uptime monitor, Discord alerter &amp; public status page</text>
+    <text x="0" y="132" fill="#4f46e5" font-size="15" font-weight="600" letter-spacing="0.6">status.yudistira.dev · SQLite WAL · Single Container</text>
+
+    <g transform="translate(0, 154)">
+      <rect x="0" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="12" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="24" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="36" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="48" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="60" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="72" y="0" width="8" height="20" rx="2" fill="#f59e0b"/>
+      <rect x="84" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="96" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="108" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="120" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="132" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="144" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="156" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="168" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="180" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="192" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <rect x="204" y="0" width="8" height="20" rx="2" fill="#10b981"/>
+      <text x="224" y="15" fill="#475569" font-size="13" font-weight="500">99.98% uptime</text>
+    </g>
+  </g>
+</svg>
