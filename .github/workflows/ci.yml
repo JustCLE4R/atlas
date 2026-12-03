@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Enable Corepack (pnpm)
+        run: corepack enable
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run quality gate (typecheck, lint, test, build)
+        run: pnpm check
+
+      - name: Validate Docker Compose configuration
+        if: hashFiles('deploy/docker-compose.yml') != ''
+        run: docker compose -f deploy/docker-compose.yml config --quiet
+
+      - name: Build production Docker image
+        if: hashFiles('Dockerfile') != ''
+        run: docker build -t atlas:ci .

@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+**/dist/
+*.tsbuildinfo
+.vite/
+
+# Local env & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & runtime data
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Coverage & logs
+coverage/
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+
+# Prompt file (not part of the public repo)
+atlas-agent-prompt.md
