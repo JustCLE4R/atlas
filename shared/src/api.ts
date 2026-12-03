@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-/** Base path for the same-origin Fastify API. Never use a two-level subdomain. */
-export const ATLAS_API_BASE_PATH = '/api/v1';
+export { ATLAS_API_BASE_PATH } from './constants';
 
 /**
  * RFC 9457 "Problem Details" error body returned by the Fastify API.

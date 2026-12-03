@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --atlas-bg: #f6f7fb;
+  --atlas-surface: #ffffff;
+  --atlas-surface-subtle: #eff2f9;
+  --atlas-border: #dde3f0;
+  --atlas-text: #0f172a;
+  --atlas-text-muted: #475569;
+  --atlas-accent: #4f46e5;
+  --atlas-up: #047857;
+  --atlas-up-bg: #ecfdf5;
+  --atlas-up-bar: #10b981;
+  --atlas-degraded: #b45309;
+  --atlas-degraded-bg: #fffbeb;
+  --atlas-degraded-bar: #f59e0b;
+  --atlas-down: #be123c;
+  --atlas-down-bg: #fff1f2;
+  --atlas-down-bar: #ef4444;
+  --atlas-unknown: #64748b;
+  --atlas-unknown-bar: #cbd5e1;
+  --atlas-ring-stroke: rgba(79, 70, 229, 0.14);
+}
+
+.dark {
+  --atlas-bg: #070a14;
+  --atlas-surface: #0e1322;
+  --atlas-surface-subtle: #141b30;
+  --atlas-border: #1e2842;
+  --atlas-text: #eef2ff;
+  --atlas-text-muted: #94a3c4;
+  --atlas-accent: #818cf8;
+  --atlas-up: #34d399;
+  --atlas-up-bg: rgba(16, 185, 129, 0.12);
+  --atlas-up-bar: #10b981;
+  --atlas-degraded: #fbbf24;
+  --atlas-degraded-bg: rgba(245, 158, 11, 0.12);
+  --atlas-degraded-bar: #f59e0b;
+  --atlas-down: #fb7185;
+  --atlas-down-bg: rgba(239, 68, 68, 0.14);
+  --atlas-down-bar: #ef4444;
+  --atlas-unknown: #94a3b8;
+  --atlas-unknown-bar: #25304d;
+  --atlas-ring-stroke: rgba(129, 140, 248, 0.18);
+}
+
+html {
+  background-color: var(--atlas-bg);
+  color: var(--atlas-text);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, var(--atlas-ring-stroke), transparent 70%),
+    var(--atlas-bg);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-pulse {
+    animation: none !important;
+  }
+}
