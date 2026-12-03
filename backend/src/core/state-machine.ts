@@ -12,6 +12,8 @@ export interface ProbeOutcome {
 export interface HttpTransitionRules {
   failureThreshold: number;
   recoveryThreshold: number;
+  /** "Degraded" checks (since the last OK check) before switching to `degraded`. */
+  degradedThreshold: number;
   alertDegradedEnabled: boolean;
   reminderHours: number;
 }
@@ -42,6 +44,7 @@ export function createInitialMonitorState(monitorId: string, paused = false): Pe
     state: paused ? 'paused' : 'unknown',
     consecutiveFailures: 0,
     consecutiveSuccesses: 0,
+    consecutiveDegraded: 0,
     lastCheckedAt: null,
     lastChangedAt: null,
     lastHeartbeatAt: null,
@@ -63,7 +66,12 @@ export function shouldSendReminder(
 
 /**
  * Pure state machine transition for an HTTP probe result.
- * Enforces hysteresis (3 failures -> down, 2 successes -> up by default) and restart safety.
+ * Enforces hysteresis and restart safety. Defaults: 3 failed checks in a row -> down,
+ * 2 OK checks in a row -> up, 2 degraded checks -> degraded.
+ *
+ * The degraded streak counts "degraded" checks since the last OK check: a failed check does
+ * not reset it (so degraded/failed flapping still surfaces), but plain outages never pass
+ * through `degraded` because failed checks do not add to it.
  */
 export function applyHttpCheck(
   prev: PersistedMonitorState,
@@ -152,6 +160,7 @@ export function applyHttpCheck(
           state: 'up',
           consecutiveFailures: 0,
           consecutiveSuccesses: successes,
+          consecutiveDegraded: 0,
           lastChangedAt: nowMs,
           lastError: null,
         },
@@ -168,6 +177,7 @@ export function applyHttpCheck(
           ...base,
           consecutiveFailures: 0,
           consecutiveSuccesses: successes,
+          consecutiveDegraded: 0,
           lastError: null,
         },
         stateChanged: false,
@@ -188,6 +198,7 @@ export function applyHttpCheck(
           state: 'up',
           consecutiveFailures: 0,
           consecutiveSuccesses: successes,
+          consecutiveDegraded: 0,
           lastChangedAt: nowMs,
           lastError: null,
           lastAlertAt: shouldAlert ? nowMs : prev.lastAlertAt,
@@ -206,6 +217,7 @@ export function applyHttpCheck(
         ...base,
         consecutiveFailures: 0,
         consecutiveSuccesses: successes,
+        consecutiveDegraded: 0,
       },
       stateChanged: false,
       openIncident: false,
@@ -216,12 +228,14 @@ export function applyHttpCheck(
 
   // --- Probe degraded --------------------------------------------------------
   const errorText = outcome.error ?? 'Service reported degraded';
+  const degradedStreak = prev.consecutiveDegraded + 1;
   if (prev.state === 'degraded') {
     return {
       next: {
         ...base,
         consecutiveFailures: 0,
         consecutiveSuccesses: 0,
+        consecutiveDegraded: degradedStreak,
       },
       stateChanged: false,
       openIncident: false,
@@ -231,15 +245,18 @@ export function applyHttpCheck(
   }
 
   if (prev.state === 'unknown') {
+    // After startup, settle into `degraded` quietly (no alert), but only once confirmed.
+    const confirmed = degradedStreak >= rules.degradedThreshold;
     return {
       next: {
         ...base,
-        state: 'degraded',
+        state: confirmed ? 'degraded' : 'unknown',
         consecutiveFailures: 0,
         consecutiveSuccesses: 0,
-        lastChangedAt: nowMs,
+        consecutiveDegraded: degradedStreak,
+        lastChangedAt: confirmed ? nowMs : prev.lastChangedAt,
       },
-      stateChanged: true,
+      stateChanged: confirmed,
       openIncident: false,
       closeIncident: false,
       alert: { kind: 'none' },
@@ -255,6 +272,7 @@ export function applyHttpCheck(
           state: 'degraded',
           consecutiveFailures: 0,
           consecutiveSuccesses: 0,
+          consecutiveDegraded: degradedStreak,
           lastChangedAt: nowMs,
           lastAlertAt: rules.alertDegradedEnabled ? nowMs : prev.lastAlertAt,
         },
@@ -269,6 +287,7 @@ export function applyHttpCheck(
         ...base,
         consecutiveFailures: 0,
         consecutiveSuccesses: successes,
+        consecutiveDegraded: degradedStreak,
       },
       stateChanged: false,
       openIncident: false,
@@ -277,13 +296,30 @@ export function applyHttpCheck(
     };
   }
 
-  // prev.state === 'up' -> 'degraded'
+  // prev.state === 'up': a degraded blip below the threshold keeps `up` with no alert.
+  if (degradedStreak < rules.degradedThreshold) {
+    return {
+      next: {
+        ...base,
+        consecutiveFailures: 0,
+        consecutiveSuccesses: 0,
+        consecutiveDegraded: degradedStreak,
+      },
+      stateChanged: false,
+      openIncident: false,
+      closeIncident: false,
+      alert: { kind: 'none' },
+    };
+  }
+
+  // prev.state === 'up' -> 'degraded' (confirmed)
   return {
     next: {
       ...base,
       state: 'degraded',
       consecutiveFailures: 0,
       consecutiveSuccesses: 0,
+      consecutiveDegraded: degradedStreak,
       lastChangedAt: nowMs,
       lastAlertAt: rules.alertDegradedEnabled ? nowMs : prev.lastAlertAt,
     },

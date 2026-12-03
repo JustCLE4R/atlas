@@ -23,6 +23,7 @@ function makeMonitor(overrides: Partial<ResolvedHttpMonitor>): ResolvedHttpMonit
     paused: false,
     failureThreshold: 3,
     recoveryThreshold: 2,
+    degradedThreshold: 2,
     ...overrides,
   };
 }

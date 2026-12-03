@@ -12,6 +12,7 @@ describe('loadEnvConfig', () => {
     expect(cfg.host).toBe('0.0.0.0');
     expect(cfg.failureThreshold).toBe(3);
     expect(cfg.recoveryThreshold).toBe(2);
+    expect(cfg.degradedThreshold).toBe(2);
     expect(cfg.alertsEnabled).toBe(false);
     expect(cfg.discordWebhookUrl).toBeNull();
     expect(cfg.showResponseTimes).toBe(true);
@@ -46,6 +47,7 @@ describe('parseMonitorsYaml', () => {
   const baseOptions = {
     globalFailureThreshold: 3,
     globalRecoveryThreshold: 2,
+    globalDegradedThreshold: 2,
     env: { ATLAS_HB_BACKUP_TOKEN: 'secret-token-123' },
   };
 
@@ -80,6 +82,32 @@ monitors:
     url: https://b.example.com
 `;
     expect(() => parseMonitorsYaml(yaml, baseOptions)).toThrow(/Duplicate monitor id "app"/);
+  });
+
+  it('resolves degradedThreshold: per-monitor > file defaults > global setting', () => {
+    const monitorsYaml = (defaults: string) => `
+${defaults}
+monitors:
+  - id: plain
+    name: Plain
+    kind: http
+    url: https://a.example.com
+  - id: strict
+    name: Strict
+    kind: http
+    url: https://b.example.com
+    degradedThreshold: 4
+`;
+    const thresholds = (yamlText: string, global: number) =>
+      parseMonitorsYaml(yamlText, { ...baseOptions, globalDegradedThreshold: global }).map((m) =>
+        m.kind === 'http' ? m.degradedThreshold : null,
+      );
+
+    expect(thresholds(monitorsYaml(''), 2)).toEqual([2, 4]);
+    expect(thresholds(monitorsYaml('defaults:\n  degradedThreshold: 3'), 2)).toEqual([3, 4]);
+    expect(() => parseMonitorsYaml(monitorsYaml('defaults:\n  degradedThreshold: 0'), baseOptions)).toThrow(
+      /defaults\.degradedThreshold/,
+    );
   });
 
   it('rejects invalid URLs and names the field path', () => {

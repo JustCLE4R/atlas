@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openDatabase, type AtlasDatabase } from './db';
+import { runMigrations } from './migrations';
 import { AtlasRepository } from './repository';
 
 const dbsToClose: AtlasDatabase[] = [];
@@ -14,6 +16,29 @@ afterEach(() => {
 });
 
 describe('SQLite storage & repository', () => {
+  it('upgrades a v1 database: adds consecutive_degraded = 0 and keeps existing state', () => {
+    // A database created before migration 2 (as on an existing server).
+    const db = new DatabaseSync(':memory:');
+    db.exec(`
+      CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at INTEGER NOT NULL);
+      INSERT INTO schema_migrations VALUES (1, 'initial_schema', 0);
+      CREATE TABLE monitor_states (
+        monitor_id TEXT PRIMARY KEY, state TEXT NOT NULL,
+        consecutive_failures INTEGER NOT NULL DEFAULT 0, consecutive_successes INTEGER NOT NULL DEFAULT 0,
+        last_checked_at INTEGER, last_changed_at INTEGER, last_heartbeat_at INTEGER,
+        last_latency_ms INTEGER, last_error TEXT, last_alert_at INTEGER
+      );
+      INSERT INTO monitor_states (monitor_id, state, consecutive_successes, last_changed_at)
+        VALUES ('charon', 'up', 7, 1000);
+    `);
+
+    runMigrations(db);
+
+    const state = new AtlasRepository(db).getMonitorState('charon');
+    expect(state).toMatchObject({ state: 'up', consecutiveSuccesses: 7, consecutiveDegraded: 0, lastChangedAt: 1000 });
+    db.close();
+  });
+
   it('opens a file database in WAL mode and runs idempotent migrations', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-db-'));
     const dbPath = path.join(tmpDir, 'atlas.db');
@@ -29,8 +54,10 @@ describe('SQLite storage & repository', () => {
     // Reopening runs migrations idempotently
     const reopened = openDatabase(dbPath);
     dbsToClose.push(reopened);
-    const migrations = reopened.db.prepare('SELECT version FROM schema_migrations').all();
-    expect(migrations).toHaveLength(1);
+    const migrations = reopened.db
+      .prepare('SELECT version FROM schema_migrations ORDER BY version')
+      .all() as { version: number }[];
+    expect(migrations.map((m) => m.version)).toEqual([1, 2]);
     reopened.close();
     dbsToClose.pop();
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -46,6 +73,7 @@ describe('SQLite storage & repository', () => {
       state: 'up',
       consecutiveFailures: 0,
       consecutiveSuccesses: 2,
+      consecutiveDegraded: 0,
       lastCheckedAt: 1000,
       lastChangedAt: 1000,
       lastHeartbeatAt: null,

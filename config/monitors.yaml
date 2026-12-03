@@ -4,8 +4,9 @@
 # See docs/adding-a-monitor.md for copy-paste examples (HTTP and heartbeat).
 
 defaults:
-  failureThreshold: 3
-  recoveryThreshold: 2
+  failureThreshold: 3    # failed checks in a row before "down"
+  recoveryThreshold: 2   # OK checks in a row before "up" again
+  degradedThreshold: 2   # "degraded" checks since the last OK check before "degraded"
 
 monitors:
   # --- Rhea (tools.yudistira.dev) --------------------------------------------

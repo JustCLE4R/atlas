@@ -8,10 +8,12 @@ import {
   evaluateHeartbeatTimeout,
   type HttpTransitionRules,
 } from './state-machine';
+import type { PersistedMonitorState } from '../storage/repository';
 
 const defaultRules: HttpTransitionRules = {
   failureThreshold: 3,
   recoveryThreshold: 2,
+  degradedThreshold: 2,
   alertDegradedEnabled: true,
   reminderHours: 6,
 };
@@ -100,25 +102,90 @@ describe('HTTP state machine', () => {
     expect(rDown.alert.kind).toBe('none');
   });
 
-  it('handles degraded state transitions and respects alertDegradedEnabled', () => {
-    const up = { ...createInitialMonitorState('charon'), state: 'up' as const, lastChangedAt: 1000 };
-    const deg = applyHttpCheck(
-      up,
-      { state: 'degraded', latencyMs: 15, error: 'Service reported degraded' },
-      defaultRules,
-      2000,
-    );
-    expect(deg.next.state).toBe('degraded');
-    expect(deg.alert).toEqual({ kind: 'degraded', error: 'Service reported degraded' });
+  describe('degraded threshold', () => {
+    type Probe = 'ok' | 'deg' | 'fail';
+    const OUTCOMES = {
+      ok: { state: 'up', latencyMs: 20, error: null },
+      deg: { state: 'degraded', latencyMs: 20, error: 'Service reported degraded' },
+      fail: { state: 'down', latencyMs: null, error: 'Request timed out' },
+    } as const;
 
-    const degSilent = applyHttpCheck(
-      up,
-      { state: 'degraded', latencyMs: 15, error: 'Service reported degraded' },
-      { ...defaultRules, alertDegradedEnabled: false },
-      2000,
-    );
-    expect(degSilent.next.state).toBe('degraded');
-    expect(degSilent.alert.kind).toBe('none');
+    /** Runs a sequence of probes from a settled `up` state, one minute apart. */
+    function run(
+      probes: Probe[],
+      rules: HttpTransitionRules = defaultRules,
+      start: PersistedMonitorState = upState(),
+    ) {
+      let state = start;
+      return probes.map((p, i) => {
+        const result = applyHttpCheck(state, OUTCOMES[p], rules, 60_000 * (i + 1));
+        state = result.next;
+        return result;
+      });
+    }
+    function upState() {
+      return { ...createInitialMonitorState('charon'), state: 'up' as const, lastChangedAt: 0 };
+    }
+    const states = (results: ReturnType<typeof run>) => results.map((r) => r.next.state);
+    const alerts = (results: ReturnType<typeof run>) => results.map((r) => r.alert.kind);
+
+    it('ignores a single degraded blip (no state change, no alert)', () => {
+      const results = run(['deg', 'ok']);
+      expect(states(results)).toEqual(['up', 'up']);
+      expect(alerts(results)).toEqual(['none', 'none']);
+      expect(results[0]?.next.consecutiveDegraded).toBe(1);
+      expect(results[1]?.next.consecutiveDegraded).toBe(0); // an OK check resets the streak
+    });
+
+    it('switches to degraded and alerts on the 2nd degraded check in a row', () => {
+      const results = run(['deg', 'deg']);
+      expect(states(results)).toEqual(['up', 'degraded']);
+      expect(results[1]?.stateChanged).toBe(true);
+      expect(results[1]?.alert).toEqual({ kind: 'degraded', error: 'Service reported degraded' });
+    });
+
+    it('respects alertDegradedEnabled=false (state still changes, no alert)', () => {
+      const results = run(['deg', 'deg'], { ...defaultRules, alertDegradedEnabled: false });
+      expect(states(results)).toEqual(['up', 'degraded']);
+      expect(alerts(results)).toEqual(['none', 'none']);
+    });
+
+    it('catches degraded/failed flapping: a failed check does not reset the degraded streak', () => {
+      const results = run(['deg', 'fail', 'deg']);
+      expect(states(results)).toEqual(['up', 'up', 'degraded']);
+      expect(alerts(results)).toEqual(['none', 'none', 'degraded']);
+    });
+
+    it('keeps plain outages out of degraded: 3 failed checks go straight to down with one alert', () => {
+      const results = run(['fail', 'fail', 'fail']);
+      expect(states(results)).toEqual(['up', 'up', 'down']);
+      expect(alerts(results)).toEqual(['none', 'none', 'down']);
+      expect(results.every((r) => r.next.consecutiveDegraded === 0)).toBe(true);
+    });
+
+    it('moves from degraded to down after 3 failed checks', () => {
+      const results = run(['deg', 'deg', 'fail', 'fail', 'fail']);
+      expect(states(results)).toEqual(['up', 'degraded', 'degraded', 'degraded', 'down']);
+      expect(alerts(results)).toEqual(['none', 'degraded', 'none', 'none', 'down']);
+    });
+
+    it('recovers from degraded to up after 2 OK checks', () => {
+      const results = run(['deg', 'deg', 'ok', 'ok']);
+      expect(states(results)).toEqual(['up', 'degraded', 'degraded', 'up']);
+      expect(results[3]?.alert).toEqual({ kind: 'recovered', fromState: 'degraded', durationMs: 120_000 });
+    });
+
+    it('after startup, settles into degraded quietly once confirmed', () => {
+      const results = run(['deg', 'deg'], defaultRules, createInitialMonitorState('charon'));
+      expect(states(results)).toEqual(['unknown', 'degraded']);
+      expect(alerts(results)).toEqual(['none', 'none']);
+    });
+
+    it('a threshold of 1 restores the old immediate behaviour', () => {
+      const results = run(['deg'], { ...defaultRules, degradedThreshold: 1 });
+      expect(states(results)).toEqual(['degraded']);
+      expect(alerts(results)).toEqual(['degraded']);
+    });
   });
 
   it('sends a reminder alert after ALERT_REMINDER_HOURS while staying down', () => {

@@ -6,6 +6,8 @@ export interface PersistedMonitorState {
   state: MonitorState;
   consecutiveFailures: number;
   consecutiveSuccesses: number;
+  /** "Degraded" checks since the last OK check (failed checks do not reset it). */
+  consecutiveDegraded: number;
   lastCheckedAt: number | null;
   lastChangedAt: number | null;
   lastHeartbeatAt: number | null;
@@ -77,7 +79,7 @@ export class AtlasRepository {
   getMonitorState(monitorId: string): PersistedMonitorState | null {
     const row = this.db
       .prepare(
-        `SELECT monitor_id, state, consecutive_failures, consecutive_successes,
+        `SELECT monitor_id, state, consecutive_failures, consecutive_successes, consecutive_degraded,
                 last_checked_at, last_changed_at, last_heartbeat_at,
                 last_latency_ms, last_error, last_alert_at
          FROM monitor_states WHERE monitor_id = ?`,
@@ -91,7 +93,7 @@ export class AtlasRepository {
   listMonitorStates(): PersistedMonitorState[] {
     const rows = this.db
       .prepare(
-        `SELECT monitor_id, state, consecutive_failures, consecutive_successes,
+        `SELECT monitor_id, state, consecutive_failures, consecutive_successes, consecutive_degraded,
                 last_checked_at, last_changed_at, last_heartbeat_at,
                 last_latency_ms, last_error, last_alert_at
          FROM monitor_states`,
@@ -104,14 +106,15 @@ export class AtlasRepository {
     this.db
       .prepare(
         `INSERT INTO monitor_states (
-          monitor_id, state, consecutive_failures, consecutive_successes,
+          monitor_id, state, consecutive_failures, consecutive_successes, consecutive_degraded,
           last_checked_at, last_changed_at, last_heartbeat_at,
           last_latency_ms, last_error, last_alert_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(monitor_id) DO UPDATE SET
           state = excluded.state,
           consecutive_failures = excluded.consecutive_failures,
           consecutive_successes = excluded.consecutive_successes,
+          consecutive_degraded = excluded.consecutive_degraded,
           last_checked_at = excluded.last_checked_at,
           last_changed_at = excluded.last_changed_at,
           last_heartbeat_at = excluded.last_heartbeat_at,
@@ -124,6 +127,7 @@ export class AtlasRepository {
         state.state,
         state.consecutiveFailures,
         state.consecutiveSuccesses,
+        state.consecutiveDegraded,
         state.lastCheckedAt,
         state.lastChangedAt,
         state.lastHeartbeatAt,
@@ -403,6 +407,7 @@ function mapMonitorStateRow(r: Record<string, unknown>): PersistedMonitorState {
     state: r.state as MonitorState,
     consecutiveFailures: Number(r.consecutive_failures),
     consecutiveSuccesses: Number(r.consecutive_successes),
+    consecutiveDegraded: Number(r.consecutive_degraded ?? 0),
     lastCheckedAt: r.last_checked_at === null ? null : Number(r.last_checked_at),
     lastChangedAt: r.last_changed_at === null ? null : Number(r.last_changed_at),
     lastHeartbeatAt: r.last_heartbeat_at === null ? null : Number(r.last_heartbeat_at),

@@ -80,6 +80,15 @@ const MIGRATIONS: Migration[] = [
         ON daily_rollups (date);
     `,
   },
+  {
+    version: 2,
+    name: 'monitor_states_consecutive_degraded',
+    // Existing rows start at 0, which is the correct "no degraded streak" value.
+    sql: `
+      ALTER TABLE monitor_states
+        ADD COLUMN consecutive_degraded INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

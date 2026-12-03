@@ -42,6 +42,7 @@ async function setupApi() {
       paused: false,
       failureThreshold: 3,
       recoveryThreshold: 2,
+      degradedThreshold: 2,
     },
     {
       id: 'secret-backup',
@@ -64,6 +65,7 @@ async function setupApi() {
     state: 'up',
     consecutiveFailures: 0,
     consecutiveSuccesses: 5,
+    consecutiveDegraded: 0,
     lastCheckedAt: now - 10_000,
     lastChangedAt: now - 3_600_000,
     lastHeartbeatAt: null,

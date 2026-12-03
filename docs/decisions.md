@@ -39,3 +39,10 @@
 - **Decision:** Bind-mount `${ATLAS_DATA_DIR:-/mnt/data/atlas}` to `/app/data` with `create_host_path: false`. The directory is created once and owned by UID/GID `1000` (the image's `node` user).
 - **Why:** Data sits with the server's other service data, is easy to back up and inspect, and survives `docker volume prune`. Storage is still local SQLite in WAL mode, so golden rule 5 is unchanged.
 - **Trade-offs:** One manual setup step (`mkdir` + `chown`). `/mnt/data` must be a local filesystem; WAL is unreliable on NFS/SMB. Compose fails fast if the directory is missing instead of Docker creating a root-owned one.
+
+## D9 — `degradedThreshold`: confirm "degraded" before switching
+- **Context:** `up` → `degraded` happened on a single check and sent a Discord alert, while `down` already required 3 consecutive failures. Charon reports `degraded` whenever its voice connection is reconnecting, so a few-second reconnect that landed on a check caused a "degraded" alert followed by a "recovered" one.
+- **Decision:** Add `degradedThreshold` (default `2`; `DEGRADED_THRESHOLD` env, `defaults`, or per monitor). The streak counts degraded checks since the last OK check, persisted as `consecutive_degraded` (migration 2). A failed check does not reset it; only an OK check does.
+- **Why:** Matches the existing hysteresis for `down`. Not resetting on failures means degraded/failed flapping (`degraded, fail, degraded`) still surfaces as `degraded`. Failed checks do not add to the streak, so a plain outage goes `up` → `down` with one alert instead of passing through `degraded` (which would send two alerts for one event).
+- **Trade-offs:** A genuine degradation is reported one check later (~60 s). Uptime is unaffected because `degraded` counts as up. `degradedThreshold: 1` restores the old immediate behaviour.
+- **Rejected:** An escalation ladder where failures pass through `degraded` before `down` (double alerts per outage, blurs what `degraded` means); hiding short reconnects inside Charon (fixes only one service and makes its health endpoint less honest).

@@ -38,6 +38,7 @@ Keep the `id` stable when editing a monitor. History, uptime and the badge URL a
     expectedStatus: [200]    # optional (default: any 2xx)
     # bodyContains: ok       # optional substring check
     # jsonStatusField: status # optional: "ok"=up, "degraded"=degraded, other=down
+    # degradedThreshold: 2   # optional: "degraded" checks before marking degraded (default: 2)
     public: true             # optional (default: true; URL is NEVER shown publicly)
 ```
 

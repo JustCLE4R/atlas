@@ -11,6 +11,7 @@ import { ConfigError } from './env';
 export interface ResolvedHttpMonitor extends HttpMonitorConfig {
   failureThreshold: number;
   recoveryThreshold: number;
+  degradedThreshold: number;
 }
 
 export interface ResolvedHeartbeatMonitor extends HeartbeatMonitorConfig {
@@ -23,6 +24,7 @@ export type ResolvedMonitor = ResolvedHttpMonitor | ResolvedHeartbeatMonitor;
 export interface LoadMonitorsOptions {
   globalFailureThreshold: number;
   globalRecoveryThreshold: number;
+  globalDegradedThreshold: number;
   env?: Record<string, string | undefined>;
 }
 
@@ -50,27 +52,28 @@ export function parseMonitorsYaml(
   const fileDefaults = parsed.data.defaults;
   const defaultFailure = fileDefaults?.failureThreshold ?? options.globalFailureThreshold;
   const defaultRecovery = fileDefaults?.recoveryThreshold ?? options.globalRecoveryThreshold;
+  const defaultDegraded = fileDefaults?.degradedThreshold ?? options.globalDegradedThreshold;
   const env = options.env ?? process.env;
 
   const resolved: ResolvedMonitor[] = [];
   for (const monitor of parsed.data.monitors) {
     if (!monitor.enabled) continue;
-    resolved.push(resolveMonitor(monitor, defaultFailure, defaultRecovery, env));
+    resolved.push(resolveMonitor(monitor, { defaultFailure, defaultRecovery, defaultDegraded }, env));
   }
   return resolved;
 }
 
 function resolveMonitor(
   monitor: MonitorConfig,
-  defaultFailure: number,
-  defaultRecovery: number,
+  defaults: { defaultFailure: number; defaultRecovery: number; defaultDegraded: number },
   env: Record<string, string | undefined>,
 ): ResolvedMonitor {
   if (monitor.kind === 'http') {
     return {
       ...monitor,
-      failureThreshold: monitor.failureThreshold ?? defaultFailure,
-      recoveryThreshold: monitor.recoveryThreshold ?? defaultRecovery,
+      failureThreshold: monitor.failureThreshold ?? defaults.defaultFailure,
+      recoveryThreshold: monitor.recoveryThreshold ?? defaults.defaultRecovery,
+      degradedThreshold: monitor.degradedThreshold ?? defaults.defaultDegraded,
     };
   }
 

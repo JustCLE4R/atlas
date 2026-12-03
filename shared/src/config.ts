@@ -32,6 +32,7 @@ export const httpMonitorConfigSchema = z.object({
   jsonStatusField: z.string().trim().min(1).max(64).optional(),
   failureThreshold: z.number().int().min(1).max(20).optional(),
   recoveryThreshold: z.number().int().min(1).max(20).optional(),
+  degradedThreshold: z.number().int().min(1).max(20).optional(),
 });
 export type HttpMonitorConfig = z.infer<typeof httpMonitorConfigSchema>;
 
@@ -59,6 +60,7 @@ export const monitorsFileSchema = z
       .object({
         failureThreshold: z.number().int().min(1).max(20).optional(),
         recoveryThreshold: z.number().int().min(1).max(20).optional(),
+        degradedThreshold: z.number().int().min(1).max(20).optional(),
       })
       .optional(),
     monitors: z.array(monitorConfigSchema),

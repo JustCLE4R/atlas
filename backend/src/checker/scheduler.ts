@@ -201,6 +201,7 @@ export class MonitorScheduler {
         {
           failureThreshold: monitor.failureThreshold,
           recoveryThreshold: monitor.recoveryThreshold,
+          degradedThreshold: monitor.degradedThreshold,
           alertDegradedEnabled: this.alertDegradedEnabled,
           reminderHours: this.reminderHours,
         },

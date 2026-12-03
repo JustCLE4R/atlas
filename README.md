@@ -175,6 +175,7 @@ Route `status.yudistira.dev` in Cloudflare Tunnel to `http://127.0.0.1:2424`. Se
 | `SHOW_RESPONSE_TIMES` | `true` | Show 24h response-time sparklines publicly |
 | `CHECK_CONCURRENCY` | `5` | Max concurrent checks |
 | `FAILURE_THRESHOLD` / `RECOVERY_THRESHOLD` | `3` / `2` | Hysteresis thresholds |
+| `DEGRADED_THRESHOLD` | `2` | "Degraded" checks since the last OK check before marking a monitor degraded |
 | `ATLAS_ALERTS_ENABLED` | `false` | Set `true` to send Discord webhook alerts (TODO when ready) |
 | `DISCORD_WEBHOOK_URL` | *(empty)* | Secret Discord webhook URL (never logged) |
 | `DISCORD_MENTION` | *(empty)* | Optional mention on `down` alerts only |

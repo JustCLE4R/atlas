@@ -69,6 +69,7 @@ const envSchema = z
     CHECK_CONCURRENCY: intFromEnv(5, 1, 50),
     FAILURE_THRESHOLD: intFromEnv(3, 1, 20),
     RECOVERY_THRESHOLD: intFromEnv(2, 1, 20),
+    DEGRADED_THRESHOLD: intFromEnv(2, 1, 20),
     ATLAS_ALERTS_ENABLED: boolFromEnv(false),
     ALERT_DEGRADED_ENABLED: boolFromEnv(true),
     ALERT_REMINDER_HOURS: intFromEnv(6, 0, 168),
@@ -102,6 +103,7 @@ export interface AppConfig {
   checkConcurrency: number;
   failureThreshold: number;
   recoveryThreshold: number;
+  degradedThreshold: number;
   alertsEnabled: boolean;
   alertDegradedEnabled: boolean;
   alertReminderHours: number;
@@ -143,6 +145,7 @@ export function loadEnvConfig(env: Record<string, string | undefined> = process.
     checkConcurrency: d.CHECK_CONCURRENCY,
     failureThreshold: d.FAILURE_THRESHOLD,
     recoveryThreshold: d.RECOVERY_THRESHOLD,
+    degradedThreshold: d.DEGRADED_THRESHOLD,
     alertsEnabled: d.ATLAS_ALERTS_ENABLED,
     alertDegradedEnabled: d.ALERT_DEGRADED_ENABLED,
     alertReminderHours: d.ALERT_REMINDER_HOURS,

@@ -40,6 +40,7 @@ async function main(): Promise<void> {
     monitors = loadMonitorsFile(resolveMonitorsPath(config.monitorsConfigPath), {
       globalFailureThreshold: config.failureThreshold,
       globalRecoveryThreshold: config.recoveryThreshold,
+      globalDegradedThreshold: config.degradedThreshold,
     });
   } catch (err) {
     const message = err instanceof ConfigError ? err.message : String(err);

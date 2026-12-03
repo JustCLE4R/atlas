@@ -72,8 +72,59 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Status banner backdrop (see StatusBanner.tsx) */
+.atlas-ring-drift {
+  animation: atlas-ring-drift 40s linear infinite;
+}
+
+@keyframes atlas-ring-drift {
+  to {
+    stroke-dashoffset: 100; /* multiple of the 4+6 dash pattern, so the loop is seamless */
+  }
+}
+
+.atlas-ring-sweep {
+  stroke-dashoffset: 0;
+  opacity: 0;
+  animation: atlas-ring-sweep 2.4s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+@keyframes atlas-ring-sweep {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    stroke-dashoffset: -1000;
+    opacity: 0;
+  }
+}
+
+.atlas-twinkle {
+  opacity: 0.2;
+  animation: atlas-twinkle 5s ease-in-out infinite;
+}
+
+@keyframes atlas-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .atlas-pulse {
+  .atlas-pulse,
+  .atlas-ring-drift,
+  .atlas-twinkle {
     animation: none !important;
   }
 }

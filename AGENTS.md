@@ -34,7 +34,8 @@ TCP/ping/DNS/TLS checks, maintenance windows, multi-region probes, status-page s
    and the status page must NEVER expose internal URLs (e.g. `http://charon:8080/health`), IPs, tokens,
    webhook URLs, or stack traces. Logs must NEVER print `DISCORD_WEBHOOK_URL` or heartbeat tokens.
 4. **Zero false alerts.** Single-check blips and Atlas restarts must never trigger alerts. Persist state
-   in SQLite and require 3 consecutive failures for `down` and 2 consecutive successes for `up` (configurable).
+   in SQLite and require 3 consecutive failures for `down`, 2 consecutive successes for `up`, and 2 degraded
+   checks (since the last OK check) for `degraded` (all configurable).
 5. **Independent storage.** Use local SQLite (WAL mode) on the host data disk (`/mnt/data/atlas`, bind-mounted to `/app/data`). Never depend on aaPanel MySQL
    (and never touch the host's `minecraft` database) or Redis.
 6. **Single origin & single container.** Fastify serves `/api/v1/*`, `/badge/:id.svg`, and the built static

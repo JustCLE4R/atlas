@@ -24,7 +24,7 @@ Browser ──HTTPS──► Cloudflare Edge ──tunnel──► host cloudfla
 
 All business rules live in pure functions with zero I/O:
 
-- **`state-machine.ts`**: Hysteresis (3 consecutive failures → `down`, 2 consecutive successes → `up`), `degraded` handling, restart safety (restores state from SQLite without firing false alerts), reminder cadence, and heartbeat startup grace (one full period after boot before any heartbeat can go down).
+- **`state-machine.ts`**: Hysteresis (3 consecutive failures → `down`, 2 consecutive successes → `up`, 2 degraded checks → `degraded`; only an OK check resets the degraded count, so degraded/failed flapping still surfaces while plain outages go straight to `down`), restart safety (restores state from SQLite without firing false alerts), reminder cadence, and heartbeat startup grace (one full period after boot before any heartbeat can go down).
 - **`uptime.ts`**: Strictly time-weighted uptime computed from `state_spans` intervals. `degraded` counts as up for uptime %, while `unknown` and `paused` time are excluded from the denominator. Correctly splits outages across midnight UTC.
 - **`rollup.ts`**: Daily UTC aggregation (`checks`, `failures`, `incidents`, `uptimePct`, `avgLatencyMs`, `p95LatencyMs`).
 - **`overall.ts`**: Overall banner (`operational`, `partial_outage`, `major_outage`).
