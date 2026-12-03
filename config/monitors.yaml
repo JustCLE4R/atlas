@@ -1,0 +1,111 @@
+# Atlas monitor definitions.
+# Validated with Zod at startup. Adding a service = adding one entry here and redeploying.
+# See docs/adding-a-monitor.md for copy-paste examples (HTTP and heartbeat).
+
+defaults:
+  failureThreshold: 3
+  recoveryThreshold: 2
+
+monitors:
+  # --- Rhea (tools.yudistira.dev) --------------------------------------------
+  - id: rhea-web
+    name: Website
+    group: Rhea
+    kind: http
+    url: https://tools.yudistira.dev/healthz
+    intervalSeconds: 60
+    timeoutMs: 10000
+    bodyContains: ok
+    public: true
+
+  - id: rhea-api
+    name: API
+    group: Rhea
+    kind: http
+    url: https://tools.yudistira.dev/api/v1/health
+    intervalSeconds: 60
+    timeoutMs: 10000
+    jsonStatusField: status
+    public: true
+
+  # --- Charon (internal Docker network `atlas_net`, URL never shown publicly) -
+  - id: charon
+    name: Voice bot
+    group: Charon
+    kind: http
+    url: http://charon:8080/health
+    intervalSeconds: 60
+    timeoutMs: 10000
+    jsonStatusField: status
+    public: true
+
+  # --- Portfolio (yudistira.dev) ---------------------------------------------
+  - id: portfolio
+    name: Portfolio
+    group: yudistira.dev
+    kind: http
+    url: https://yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    expectedStatus: [200]
+    public: true
+
+  # --- Apps ------------------------------------------------------------------
+  - id: dungeontheory
+    name: Dungeon Theory
+    group: Apps
+    kind: http
+    url: https://dungeontheory.yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    public: true
+
+  # --- Media & Files ---------------------------------------------------------
+  - id: jellyfin
+    name: Jellyfin
+    group: Media & Files
+    kind: http
+    url: https://media.yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    public: true
+
+  - id: filebrowser
+    name: File Browser
+    group: Media & Files
+    kind: http
+    url: https://files.yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    public: true
+
+  # --- MineStatus ------------------------------------------------------------
+  - id: minestatus-web
+    name: Website
+    group: MineStatus
+    kind: http
+    url: https://minestatus.yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    public: true
+
+  - id: minestatus-api
+    name: Backend API
+    group: MineStatus
+    kind: http
+    url: https://minestatus-backend.yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    public: true
+
+  # --- teleHook (disabled until status code / auth proxy behavior confirmed) --
+  - id: telehook
+    name: Alert API
+    group: teleHook
+    kind: http
+    url: https://telehook.yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    # If behind an auth proxy that returns 401, set: expectedStatus: [200, 401]
+    public: true
+    enabled: false
