@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+.vscode
+docs
+deploy
+data
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+coverage
+atlas-agent-prompt.md

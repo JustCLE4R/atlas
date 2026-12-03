@@ -1,0 +1,57 @@
+# Atlas production deployment stack.
+#
+# One-time setup on the server:
+#   docker network create atlas_net
+#
+# Deploy / redeploy:
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# Cloudflare Tunnel (host systemd `cloudflared`) routes https://status.yudistira.dev
+# to http://127.0.0.1:2424. Port 2424 is bound strictly to 127.0.0.1.
+
+name: atlas
+
+services:
+  atlas:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: atlas:latest
+    container_name: atlas
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 15s
+    ports:
+      - "127.0.0.1:2424:3000"
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_PATH: /app/data/atlas.db
+      MONITORS_CONFIG_PATH: /app/config/monitors.yaml
+    volumes:
+      - atlas_data:/app/data
+    networks:
+      - atlas_net
+    cpus: "0.5"
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  atlas_net:
+    external: true
+
+volumes:
+  atlas_data:
