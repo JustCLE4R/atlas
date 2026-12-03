@@ -119,11 +119,6 @@ export async function buildApp(
         }
       },
     });
-
-    app.get('/', async (_request, reply) => {
-      reply.header('cache-control', 'no-cache');
-      return reply.sendFile('index.html');
-    });
   }
 
   return app;
