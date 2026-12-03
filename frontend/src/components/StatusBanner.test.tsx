@@ -73,7 +73,7 @@ describe('StatusBanner', () => {
     expect(colorOf('web')).toBe('var(--atlas-down-bar)');
 
     const trailDots = (id: string) =>
-      container.querySelectorAll(`[data-planet="${id}"] [data-planet-trail] circle`).length;
+      container.querySelectorAll(`[data-planet-trail="${id}"] circle`).length;
     expect(trailDots('rhea')).toBeGreaterThan(0);
     expect(trailDots('charon')).toBe(trailDots('rhea'));
   });

@@ -33,6 +33,17 @@ const TRAIL = Array.from({ length: TRAIL_PARTICLES }, (_, i) => {
 });
 /** Ring sampling step for the precomputed point table (viewBox units). */
 const LUT_STEP = 0.5;
+const TRAIL_BLUR = 1.1;
+// All trails share one blur, clipped to the ring's own box (in the ring's unrotated
+// coordinates) plus room for the dots and the blur spread, so its cost stays constant
+// however many services there are.
+const TRAIL_FILTER_MARGIN = 10;
+const TRAIL_FILTER = {
+  x: RING.cx - RING.rx - TRAIL_FILTER_MARGIN,
+  y: RING.cy - RING.ry - TRAIL_FILTER_MARGIN,
+  width: 2 * (RING.rx + TRAIL_FILTER_MARGIN),
+  height: 2 * (RING.ry + TRAIL_FILTER_MARGIN),
+};
 
 const STARS = [
   { x: 330, y: 28, r: 1.1, delay: '0s' },
@@ -57,7 +68,11 @@ interface PlanetTarget {
 interface PlanetElements {
   root: SVGGElement;
   body: SVGGElement | null;
-  trail: SVGCircleElement[];
+}
+
+interface TrailElements {
+  group: SVGGElement;
+  dots: SVGCircleElement[];
 }
 
 interface OrbitBackdropProps {
@@ -76,8 +91,10 @@ interface OrbitBackdropProps {
  */
 export function OrbitBackdrop({ monitors, toneColor, refreshKey }: OrbitBackdropProps) {
   const reducedMotion = usePrefersReducedMotion();
+  const svgRef = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const elements = useRef(new Map<string, PlanetElements>());
+  const trails = useRef(new Map<string, TrailElements>());
   const motion = useRef(new Map<string, PlanetMotion>());
   const targets = useRef(new Map<string, PlanetTarget>());
 
@@ -133,9 +150,13 @@ export function OrbitBackdrop({ monitors, toneColor, refreshKey }: OrbitBackdrop
         els.body?.setAttribute('transform', `translate(${head.x.toFixed(2)} ${head.y.toFixed(2)})`);
         // Depth: dimmer on the far (top) side of the ring.
         const depth = Math.min(1, Math.max(0, (head.y - (RING.cy - RING.ry)) / (2 * RING.ry)));
-        els.root.style.opacity = (0.5 + 0.5 * depth).toFixed(2);
+        const opacity = (0.5 + 0.5 * depth).toFixed(2);
+        els.root.style.opacity = opacity;
 
-        els.trail.forEach((dot, i) => {
+        const trail = trails.current.get(id);
+        if (!trail) continue;
+        trail.group.style.opacity = opacity;
+        trail.dots.forEach((dot, i) => {
           const p = pointAt(m.progress * total - (TRAIL[i]?.offset ?? 0));
           dot.setAttribute('cx', p.x.toFixed(2));
           dot.setAttribute('cy', p.y.toFixed(2));
@@ -143,13 +164,12 @@ export function OrbitBackdrop({ monitors, toneColor, refreshKey }: OrbitBackdrop
       }
     };
 
-    if (reducedMotion || typeof requestAnimationFrame !== 'function') {
-      place();
-      return;
-    }
+    place();
+    if (reducedMotion || typeof requestAnimationFrame !== 'function') return;
 
     let frame = 0;
-    let last = performance.now();
+    let running = false;
+    let last = 0;
     const tick = (now: number) => {
       // Clamp the step so returning to a hidden tab doesn't fling planets around.
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
@@ -163,8 +183,32 @@ export function OrbitBackdrop({ monitors, toneColor, refreshKey }: OrbitBackdrop
       place();
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = performance.now(); // resume where it stopped, without a jump
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(frame);
+    };
+
+    // Only animate while the banner is on screen (the observer reports the initial state).
+    const svg = svgRef.current;
+    if (svg && typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) start();
+        else stop();
+      });
+      observer.observe(svg);
+      return () => {
+        observer.disconnect();
+        stop();
+      };
+    }
+    start();
+    return stop;
   }, [reducedMotion, monitors]);
 
   const registerPlanet = (id: string) => (root: SVGGElement | null) => {
@@ -172,25 +216,30 @@ export function OrbitBackdrop({ monitors, toneColor, refreshKey }: OrbitBackdrop
       elements.current.delete(id);
       return;
     }
-    elements.current.set(id, {
-      root,
-      body: root.querySelector<SVGGElement>('[data-planet-body]'),
-      trail: [...root.querySelectorAll<SVGCircleElement>('[data-planet-trail] circle')],
-    });
+    elements.current.set(id, { root, body: root.querySelector<SVGGElement>('[data-planet-body]') });
+  };
+
+  const registerTrail = (id: string) => (group: SVGGElement | null) => {
+    if (!group) {
+      trails.current.delete(id);
+      return;
+    }
+    trails.current.set(id, { group, dots: [...group.querySelectorAll<SVGCircleElement>('circle')] });
   };
 
   const ringTransform = `rotate(${RING.tilt} ${RING.cx} ${RING.cy})`;
 
   return (
     <svg
+      ref={svgRef}
       aria-hidden="true"
       viewBox="0 0 600 180"
       preserveAspectRatio="xMidYMid slice"
       className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
     >
       <defs>
-        <filter id="atlas-trail-glow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1000" height="600">
-          <feGaussianBlur stdDeviation="1.1" />
+        <filter id="atlas-trail-glow" filterUnits="userSpaceOnUse" {...TRAIL_FILTER}>
+          <feGaussianBlur stdDeviation={TRAIL_BLUR} />
         </filter>
       </defs>
 
@@ -239,17 +288,29 @@ export function OrbitBackdrop({ monitors, toneColor, refreshKey }: OrbitBackdrop
           />
         )}
 
+        {/* Every trail in one blurred layer, beneath all planets. Hidden until positioned. */}
+        <g filter="url(#atlas-trail-glow)">
+          {monitors.map((m) => (
+            <g
+              key={m.id}
+              ref={registerTrail(m.id)}
+              data-planet-trail={m.id}
+              fill={planetColorFor(m.state)}
+              opacity={0}
+            >
+              {TRAIL.map((t) => (
+                <circle key={t.offset} r={t.r} fillOpacity={t.opacity} />
+              ))}
+            </g>
+          ))}
+        </g>
+
         {monitors.map((m) => {
           const color = planetColorFor(m.state);
           const r = isUnhealthy(m.state) ? UNHEALTHY_RADIUS : PLANET_RADIUS;
           return (
             // Hidden until the first frame positions it, so nothing flashes at the origin.
             <g key={m.id} ref={registerPlanet(m.id)} opacity={0} data-planet={m.id}>
-              <g data-planet-trail filter="url(#atlas-trail-glow)" fill={color}>
-                {TRAIL.map((t) => (
-                  <circle key={t.offset} r={t.r} fillOpacity={t.opacity} />
-                ))}
-              </g>
               <g data-planet-body>
                 <circle r={r * 2.4} fill={color} fillOpacity="0.16" />
                 <circle r={r} fill={color} />
