@@ -54,4 +54,27 @@ describe('StatusBanner', () => {
     expect(screen.getByText('Major outage')).toBeInTheDocument();
     expect(screen.getByText(/2 down/)).toBeInTheDocument();
   });
+
+  it('draws one planet per service, coloured by status, each with a trail', () => {
+    const { container } = render(
+      <StatusBanner
+        overall="partial_outage"
+        updatedAt="2026-12-03T10:00:00.000Z"
+        monitors={[makeMonitor('rhea', 'up'), makeMonitor('charon', 'degraded'), makeMonitor('web', 'down')]}
+      />,
+    );
+    const planets = [...container.querySelectorAll('[data-planet]')];
+    expect(planets.map((p) => p.getAttribute('data-planet'))).toEqual(['rhea', 'charon', 'web']);
+
+    const colorOf = (id: string) =>
+      container.querySelector(`[data-planet="${id}"] [data-planet-body] circle:last-child`)?.getAttribute('fill');
+    expect(colorOf('rhea')).toBe('var(--atlas-up-bar)');
+    expect(colorOf('charon')).toBe('var(--atlas-degraded-bar)');
+    expect(colorOf('web')).toBe('var(--atlas-down-bar)');
+
+    const trailDots = (id: string) =>
+      container.querySelectorAll(`[data-planet="${id}"] [data-planet-trail] circle`).length;
+    expect(trailDots('rhea')).toBeGreaterThan(0);
+    expect(trailDots('charon')).toBe(trailDots('rhea'));
+  });
 });
