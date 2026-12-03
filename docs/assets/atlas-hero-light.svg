@@ -1,57 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Atlas: Self-hosted uptime monitor and status page for yudistira.dev">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Atlas</title>
+  <desc id="desc">Self-hosted uptime monitor, Discord alerter and public status page for yudistira.dev. All systems operational, 99.98% uptime over 90 days.</desc>
+  <style>
+    .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+    .tw{transform-box:fill-box;transform-origin:center;animation:tw 4.5s ease-in-out infinite}
+    @keyframes pulse{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+    @keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){.pulse,.tw{animation:none}.pulse{opacity:.25}}
+  </style>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f8f9fd"/>
-      <stop offset="55%" stop-color="#eef2ff"/>
-      <stop offset="100%" stop-color="#f5f7fb"/>
+      <stop offset="0" stop-color="#fbfcff"/>
+      <stop offset=".55" stop-color="#eef1fe"/>
+      <stop offset="1" stop-color="#f6f8fc"/>
     </linearGradient>
-    <radialGradient id="planet" cx="35%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#c7d2fe"/>
-      <stop offset="52%" stop-color="#4f46e5"/>
-      <stop offset="100%" stop-color="#312e81"/>
+    <radialGradient id="glow" cx="930" cy="164" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="glow2" cx="120" cy="330" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e0f1"/>
+      <stop offset="1" stop-color="#e6eaf5"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#eef2ff"/>
+      <stop offset=".22" stop-color="#a5b4fc"/>
+      <stop offset=".5" stop-color="#6366f1"/>
+      <stop offset=".8" stop-color="#4338ca"/>
+      <stop offset="1" stop-color="#312e81"/>
+    </radialGradient>
+    <radialGradient id="limb" cx="50%" cy="50%" r="50%">
+      <stop offset=".72" stop-color="#1e1b4b" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1e1b4b" stop-opacity=".45"/>
+    </radialGradient>
+    <radialGradient id="atmo" cx="50%" cy="50%" r="50%">
+      <stop offset=".62" stop-color="#6366f1" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trail" x1="-189.8" y1="0" x2="184.5" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#818cf8" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#818cf8" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset=".45" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </radialGradient>
+    <clipPath id="back"><rect x="-260" y="-120" width="520" height="120"/></clipPath>
+    <clipPath id="front"><rect x="-260" y="0" width="520" height="120"/></clipPath>
+    <clipPath id="ball"><circle r="58"/></clipPath>
+    <clipPath id="card"><rect width="1200" height="320" rx="20"/></clipPath>
   </defs>
-  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
-  <rect x="1" y="1" width="1198" height="318" rx="19" fill="none" stroke="#dde3f0" stroke-width="1.5"/>
 
-  <g transform="translate(920, 160)">
-    <ellipse cx="0" cy="6" rx="190" ry="44" transform="rotate(-17)" fill="none" stroke="#4f46e5" stroke-opacity="0.3" stroke-width="2"/>
-    <ellipse cx="0" cy="6" rx="152" ry="33" transform="rotate(-17)" fill="none" stroke="#4f46e5" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="5 7"/>
-    <circle cx="0" cy="0" r="56" fill="url(#planet)"/>
-    <path d="M-175,58 C-110,72 18,48 122,8 C162,-8 182,-24 186,-36" fill="none" stroke="#4f46e5" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="136" cy="-54" r="9" fill="#059669"/>
-    <circle cx="136" cy="-54" r="16" fill="#10b981" fill-opacity="0.18"/>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <rect width="1200" height="320" fill="url(#glow)"/>
+    <rect width="1200" height="320" fill="url(#glow2)"/>
+
+    <!-- Faint orbital guides -->
+    <g fill="none" stroke="#4f46e5" stroke-opacity="0.07">
+      <circle cx="930" cy="164" r="250"/>
+      <circle cx="930" cy="164" r="340" stroke-dasharray="2 6"/>
+      <circle cx="930" cy="164" r="440"/>
+    </g>
+
+    <!-- Starfield -->
+    <g fill="#6366f1"><circle cx="64" cy="38" r="1.1" opacity="0.154"/><circle cx="182" cy="22" r="0.8" opacity="0.258"/><circle cx="262" cy="300" r="1" opacity="0.235"/><circle cx="348" cy="30" r="1.2" opacity="0.213"/><circle cx="455" cy="290" r="0.8" opacity="0.19"/><circle cx="536" cy="52" r="1.4" opacity="0.126"/><circle cx="612" cy="24" r="0.9" opacity="0.272"/><circle cx="668" cy="282" r="1.2" opacity="0.249"/><circle cx="742" cy="68" r="1" opacity="0.22699999999999998"/><circle cx="790" cy="268" r="0.8" opacity="0.204"/><circle cx="812" cy="30" r="1.3" opacity="0.182"/><circle cx="868" cy="296" r="1" opacity="0.16"/><circle cx="1004" cy="40" r="0.9" opacity="0.263"/><circle cx="1062" cy="284" r="1.3" opacity="0.24100000000000002"/><circle cx="1118" cy="58" r="1.5" opacity="0.218"/><circle cx="1152" cy="214" r="1" opacity="0.196"/><circle cx="1168" cy="120" r="0.8" opacity="0.174"/><circle cx="720" cy="150" r="0.7" opacity="0.27699999999999997"/><circle cx="1104" cy="304" r="0.8" opacity="0.255"/><circle cx="960" cy="20" r="1.1" opacity="0.23199999999999998"/><circle cx="574" cy="180" r="0.7" opacity="0.126"/><circle cx="1190" cy="34" r="0.8" opacity="0.188"/></g>
+    <g fill="#6366f1" opacity="0.55"><path class="tw" style="animation-delay:0s" d="M778 107L779 111L783 112L779 113L778 117L777 113L773 112L777 111Z"/><path class="tw" style="animation-delay:1.3s" d="M1128 167L1129 171L1133 172L1129 173L1128 177L1127 173L1123 172L1127 171Z"/><path class="tw" style="animation-delay:2.1s" d="M640 91L641 95L645 96L641 97L640 101L639 97L635 96L639 95Z"/></g>
+  </g>
+  <rect x=".75" y=".75" width="1198.5" height="318.5" rx="19.25" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+
+  <!-- Planet, rings and shepherd moon -->
+  <g transform="translate(930 164)">
+    <circle r="84" fill="url(#atmo)"/>
+    <g transform="rotate(-16)">
+      <!-- far half of the rings, hidden behind the planet -->
+      <g clip-path="url(#back)" fill="none" stroke="#4f46e5">
+        <ellipse rx="202" ry="47" stroke-opacity="0.5" stroke-width="1.6"/>
+        <ellipse rx="180" ry="42" stroke-opacity="0.1" stroke-width="12"/>
+        <ellipse rx="154" ry="36" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="4 6"/>
+      </g>
+    </g>
+
+    <circle r="58" fill="url(#planet)"/>
+    <g clip-path="url(#ball)" transform="rotate(-16)">
+      <g fill="none" stroke="#312e81" stroke-opacity="0.1">
+        <ellipse cy="-24" rx="70" ry="9" stroke-width="5"/>
+        <ellipse cy="4" rx="74" ry="11" stroke-width="3"/>
+        <ellipse cy="26" rx="70" ry="9" stroke-width="6"/>
+      </g>
+    </g>
+    <circle r="58" fill="url(#limb)"/>
+
+    <g transform="rotate(-16)">
+      <!-- near half of the rings, crossing in front of the planet -->
+      <g clip-path="url(#front)" fill="none" stroke="#4f46e5">
+        <ellipse rx="202" ry="47" stroke-opacity="0.5" stroke-width="1.6"/>
+        <ellipse rx="180" ry="42" stroke-opacity="0.16" stroke-width="12"/>
+        <ellipse rx="154" ry="36" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="4 6"/>
+      </g>
+      <!-- the moon's path along the outer ring -->
+      <path d="M-189.8 16.1A202 47 0 0 0 184.5 -19.1" fill="none" stroke="url(#trail)" stroke-width="2.6" stroke-linecap="round"/>
+      <g transform="translate(184.5 -19.1) rotate(16)">
+        <circle class="pulse" r="20" fill="#10b981" fill-opacity=".35"/>
+        <circle r="13" fill="#10b981" fill-opacity=".16"/>
+        <circle r="7.5" fill="url(#moon)"/>
+      </g>
+    </g>
   </g>
 
-  <g transform="translate(76, 86)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-    <rect x="0" y="-22" width="194" height="26" rx="13" fill="#ecfdf5" stroke="#a7f3d0"/>
-    <circle cx="16" cy="-9" r="4.5" fill="#059669"/>
-    <text x="30" y="-4" fill="#047857" font-size="12.5" font-weight="600" letter-spacing="0.4">ALL SYSTEMS OPERATIONAL</text>
+  <!-- Copy -->
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <g transform="translate(76 58)">
+      <rect width="226" height="28" rx="14" fill="#ecfdf5" fill-opacity="1" stroke="#a7f3d0" stroke-opacity="1"/>
+      <circle class="pulse" cx="17" cy="14" r="7" fill="#059669" fill-opacity=".45"/>
+      <circle cx="17" cy="14" r="4" fill="#059669"/>
+      <text x="31" y="18.5" fill="#047857" font-size="12" font-weight="600" letter-spacing=".9">ALL SYSTEMS OPERATIONAL</text>
+    </g>
 
-    <text x="0" y="64" fill="#0f172a" font-size="58" font-weight="700" letter-spacing="-1.5">Atlas</text>
-    <text x="0" y="102" fill="#475569" font-size="19" font-weight="400">Self-hosted uptime monitor, Discord alerter &amp; public status page</text>
-    <text x="0" y="132" fill="#4f46e5" font-size="15" font-weight="600" letter-spacing="0.6">status.yudistira.dev · SQLite WAL · Single Container</text>
+    <text x="72" y="154" fill="#0f172a" font-size="64" font-weight="700" letter-spacing="-2">Atlas</text>
+    <text x="76" y="190" fill="#475569" font-size="19">Self-hosted uptime monitor, Discord alerter &amp; public status page</text>
+    <text x="76" y="220" font-size="14.5" font-weight="600" letter-spacing=".3"><tspan fill="#4f46e5">status.yudistira.dev</tspan><tspan fill="#c3cadb" dx="8">/</tspan><tspan fill="#64748b" dx="8">SQLite WAL</tspan><tspan fill="#c3cadb" dx="8">/</tspan><tspan fill="#64748b" dx="8">single container</tspan></text>
 
-    <g transform="translate(0, 154)">
-      <rect x="0" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="12" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="24" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="36" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="48" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="60" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="72" y="0" width="8" height="20" rx="2" fill="#f59e0b"/>
-      <rect x="84" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="96" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="108" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="120" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="132" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="144" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="156" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="168" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="180" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="192" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <rect x="204" y="0" width="8" height="20" rx="2" fill="#10b981"/>
-      <text x="224" y="15" fill="#475569" font-size="13" font-weight="500">99.98% uptime</text>
+    <g transform="translate(76 244)"><rect x="0" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="8" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="16" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="24" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="32" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="40" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="48" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="56" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="64" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="72" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="80" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="88" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="96" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="104" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="112" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="120" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="128" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="136" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="144" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="152" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="160" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="168" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="176" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="184" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="192" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="200" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="208" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="216" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="224" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="232" width="5" height="22" rx="1.5" fill="#f59e0b"/><rect x="240" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="248" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="256" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="264" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="272" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="280" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="288" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="296" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="304" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="312" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="320" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="328" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="336" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="344" width="5" height="22" rx="1.5" fill="#10b981"/><rect x="352" width="5" height="22" rx="1.5" fill="#10b981"/>
+      <text x="371" y="16" font-size="13" fill="#64748b"><tspan fill="#1e293b" font-weight="600">99.98%</tspan> uptime · 90 days</text>
     </g>
   </g>
 </svg>
