@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import path from 'node:path';
+import yaml from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { ConfigError, loadEnvConfig } from './env';
 import { loadMonitorsFile, parseMonitorsYaml } from './monitors';
@@ -48,20 +50,21 @@ describe('parseMonitorsYaml', () => {
   };
 
   it('validates the repository config/monitors.yaml file', () => {
+    // Derive expectations from the file itself so adding, removing or disabling
+    // a monitor never requires touching this test; it only fails on invalid config.
     const configPath = path.resolve(import.meta.dirname, '../../../config/monitors.yaml');
-    const monitors = loadMonitorsFile(configPath, baseOptions);
-    const ids = monitors.map((m) => m.id);
-    expect(ids).toContain('rhea-web');
-    expect(ids).toContain('rhea-api');
-    expect(ids).toContain('charon');
-    expect(ids).toContain('portfolio');
-    expect(ids).toContain('dungeontheory');
-    expect(ids).toContain('jellyfin');
-    expect(ids).toContain('filebrowser');
-    expect(ids).toContain('minestatus-web');
-    expect(ids).toContain('minestatus-api');
-    // telehook is disabled by default
-    expect(ids).not.toContain('telehook');
+    const raw = yaml.load(fs.readFileSync(configPath, 'utf8')) as {
+      monitors: { id: string; enabled?: boolean; tokenEnv?: string }[];
+    };
+    const env = Object.fromEntries(
+      raw.monitors.flatMap((m) => (m.tokenEnv ? [[m.tokenEnv, 'test-token']] : [])),
+    );
+
+    const monitors = loadMonitorsFile(configPath, { ...baseOptions, env });
+
+    const expectedIds = raw.monitors.filter((m) => m.enabled !== false).map((m) => m.id);
+    expect(expectedIds.length).toBeGreaterThan(0);
+    expect(monitors.map((m) => m.id)).toEqual(expectedIds);
   });
 
   it('rejects duplicate monitor ids', () => {
