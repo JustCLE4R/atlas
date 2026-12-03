@@ -98,6 +98,7 @@ monitors:
     intervalSeconds: 60
     timeoutMs: 10000
     public: true
+    enabled: false
 
   # --- teleHook (disabled until status code / auth proxy behavior confirmed) --
   - id: telehook
