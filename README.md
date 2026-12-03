@@ -86,7 +86,7 @@ flowchart LR
   subgraph container["atlas · Single Node 24 Container"]
     atlas["Fastify 5 (:3000)<br/>SPA + /api/v1/* + /badge/*.svg"]
     sched["Scheduler<br/>±10% jitter · max 5 concurrent"]
-    db[("SQLite WAL<br/>atlas_data volume")]
+    db[("SQLite WAL<br/>/mnt/data/atlas")]
     alerts["Discord Webhook<br/>& External Heartbeat"]
   end
 

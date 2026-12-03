@@ -31,3 +31,9 @@
 - **Why:** Monitor changes become `git pull` + `docker compose restart atlas` (seconds, no build). Restarts are safe because state is restored from SQLite without false alerts, and the read-only mount fits the read-only container filesystem.
 - **Trade-offs:** Config still needs a restart (no hot reload). Editing the file directly on the server lets it drift from git, so changes should go through the repo and `pnpm test`. A missing file on the host would make Docker create a directory in its place and Atlas would fail at startup.
 - **Rejected:** Moving monitor definitions or storage to aaPanel MySQL (see golden rule 5 in `AGENTS.md`): it would make the monitor depend on infrastructure it should be able to report on.
+
+## D8 — SQLite data on the host at `/mnt/data/atlas` (bind mount) instead of a named volume
+- **Context:** The server keeps service data under `/mnt/data/<service name>`. The `atlas_data` named volume kept the database under `/var/lib/docker/volumes`, outside that convention.
+- **Decision:** Bind-mount `${ATLAS_DATA_DIR:-/mnt/data/atlas}` to `/app/data` with `create_host_path: false`. The directory is created once and owned by UID/GID `1000` (the image's `node` user).
+- **Why:** Data sits with the server's other service data, is easy to back up and inspect, and survives `docker volume prune`. Storage is still local SQLite in WAL mode, so golden rule 5 is unchanged.
+- **Trade-offs:** One manual setup step (`mkdir` + `chown`). `/mnt/data` must be a local filesystem; WAL is unreliable on NFS/SMB. Compose fails fast if the directory is missing instead of Docker creating a root-owned one.

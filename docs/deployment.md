@@ -1,6 +1,6 @@
 # Deployment Guide (`status.yudistira.dev`)
 
-Atlas runs as a single hardened Docker container (`node:24-slim`) backed by a local SQLite volume (`atlas_data`). It does **not** use aaPanel's MySQL, Redis, or Nginx. Monitor definitions are read from the repo checkout on the server (`config/monitors.yaml`, bind-mounted read-only), so they can change without rebuilding the image.
+Atlas runs as a single hardened Docker container (`node:24-slim`) backed by a local SQLite database stored on the host at `/mnt/data/atlas` (bind-mounted to `/app/data`). It does **not** use aaPanel's MySQL, Redis, or Nginx. Monitor definitions are read from the repo checkout on the server (`config/monitors.yaml`, bind-mounted read-only), so they can change without rebuilding the image.
 
 ## 1. One-time server setup
 
@@ -9,6 +9,17 @@ Create the shared internal Docker network so Atlas can reach Charon (`http://cha
 ```bash
 docker network create atlas_net
 ```
+
+Create the data directory for the SQLite database. The container runs as the `node` user (UID/GID `1000`), so it must own the directory:
+
+```bash
+sudo mkdir -p /mnt/data/atlas
+sudo chown 1000:1000 /mnt/data/atlas
+```
+
+- `/mnt/data` must be a **local** filesystem (ext4, xfs, btrfs). SQLite's WAL mode does not work reliably on NFS or SMB/CIFS shares. Check with `findmnt -T /mnt/data`.
+- Compose refuses to start if the directory is missing (`create_host_path: false`), rather than letting Docker create a root-owned directory Atlas cannot write to.
+- To use a different path, set `ATLAS_DATA_DIR` in the shell before running Compose, e.g. `ATLAS_DATA_DIR=/srv/atlas docker compose -f deploy/docker-compose.yml up -d`.
 
 Clone the repo on the server and create your `.env` from `.env.example`:
 
@@ -51,6 +62,32 @@ curl -I http://127.0.0.1:2424/badge/rhea-api.svg               # 200 image/svg+x
 | Code, `Dockerfile` or dependencies | `git pull && docker compose -f deploy/docker-compose.yml up -d --build` |
 
 `deploy/docker-compose.yml` mounts `../config/monitors.yaml`, which Compose resolves relative to the `deploy/` folder, i.e. `config/monitors.yaml` in this checkout. The file must exist and be readable by the container's `node` user (a normal `git clone` is fine). After a monitor change, check `docker logs --tail 20 atlas`: an invalid file makes Atlas exit with a field-level error, and the restart policy keeps retrying until the file is fixed.
+
+### Moving existing data from the old `atlas_data` volume
+
+Earlier versions stored the database in a Docker named volume (`atlas_atlas_data`). If Atlas already ran that way, copy the data once before starting the new setup:
+
+```bash
+docker compose -f deploy/docker-compose.yml down        # stops Atlas; does not delete volumes
+sudo mkdir -p /mnt/data/atlas
+docker run --rm -v atlas_atlas_data:/from:ro -v /mnt/data/atlas:/to alpine sh -c 'cp -a /from/. /to/'
+sudo chown -R 1000:1000 /mnt/data/atlas
+ls -la /mnt/data/atlas                                  # atlas.db (plus -wal/-shm if present)
+docker compose -f deploy/docker-compose.yml up -d
+curl -s http://127.0.0.1:2424/api/v1/status | head -c 300   # history should still be there
+```
+
+Once you have confirmed the history survived, remove the old volume with `docker volume rm atlas_atlas_data`.
+
+### Backups
+
+The database lives in `/mnt/data/atlas/atlas.db`. Copy it with SQLite's online backup so you never capture a half-written WAL state (needs the `sqlite3` package on the host):
+
+```bash
+sqlite3 /mnt/data/atlas/atlas.db ".backup '/mnt/data/backups/atlas-$(date +%F).db'"
+```
+
+Expect the database to stay small (tens of MB): raw checks are kept for 30 days and daily rollups for 400 days.
 
 ## 3. Cloudflare Tunnel route
 

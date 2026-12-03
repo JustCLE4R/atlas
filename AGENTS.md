@@ -14,7 +14,7 @@ runtime dependencies (no MySQL, no Redis, no Nginx). **Read this file fully befo
 | Shared (`shared/`) | Zod contracts (`api.ts`, `status.ts`, `config.ts`, `constants.ts`) consumed by backend & frontend |
 | Backend (`backend/`) | Fastify 5 API, `node:sqlite` WAL storage + 30d/400d retention, pure domain logic, HTTP/heartbeat checker & scheduler, Discord webhook + external heartbeat, SVG badges |
 | Frontend (`frontend/`) | Celestial status page (Vite 8 + React 19 + Tailwind v4, Zero-FOUC dark/light, 90d bar, 24h sparklines, ~73.5 kB gzip JS) |
-| Deployment (`deploy/`) | Multi-stage `node:24-slim` Dockerfile + `deploy/docker-compose.yml` (`127.0.0.1:2424:3000`, `atlas_data`, external `atlas_net`) |
+| Deployment (`deploy/`) | Multi-stage `node:24-slim` Dockerfile + `deploy/docker-compose.yml` (`127.0.0.1:2424:3000`, SQLite on host `/mnt/data/atlas`, external `atlas_net`) |
 | Quality gate | `pnpm check` green (45 backend tests, 4 frontend tests, 0 lint warnings) |
 
 **Out of scope for v1:** admin UI or login, multi-user accounts, email/SMS/Telegram alerts from Atlas,
@@ -35,7 +35,7 @@ TCP/ping/DNS/TLS checks, maintenance windows, multi-region probes, status-page s
    webhook URLs, or stack traces. Logs must NEVER print `DISCORD_WEBHOOK_URL` or heartbeat tokens.
 4. **Zero false alerts.** Single-check blips and Atlas restarts must never trigger alerts. Persist state
    in SQLite and require 3 consecutive failures for `down` and 2 consecutive successes for `up` (configurable).
-5. **Independent storage.** Use local SQLite (WAL mode) in a Docker volume. Never depend on aaPanel MySQL
+5. **Independent storage.** Use local SQLite (WAL mode) on the host data disk (`/mnt/data/atlas`, bind-mounted to `/app/data`). Never depend on aaPanel MySQL
    (and never touch the host's `minecraft` database) or Redis.
 6. **Single origin & single container.** Fastify serves `/api/v1/*`, `/badge/:id.svg`, and the built static
    frontend on one port (`127.0.0.1:2424:3000`). Never create a two-level subdomain (`api.status.yudistira.dev`).
@@ -64,7 +64,7 @@ TCP/ping/DNS/TLS checks, maintenance windows, multi-region probes, status-page s
 ├── config/
 │   └── monitors.yaml           # Declarative monitor definitions (validated with Zod at startup)
 ├── deploy/
-│   └── docker-compose.yml      # Production compose (127.0.0.1:2424:3000, atlas_data, atlas_net)
+│   └── docker-compose.yml      # Production compose (127.0.0.1:2424:3000, /mnt/data/atlas, atlas_net)
 ├── docs/
 │   ├── plan.md                 # Implementation plan
 │   ├── architecture.md         # Runtime architecture, scheduler, storage, security
