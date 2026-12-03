@@ -38,6 +38,15 @@ export function formatLocalClock(iso: string): string {
   }).format(date);
 }
 
+export function formatLocalHourMinute(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 export function formatUtcDayLabel(dateUtc: string): string {
   const date = new Date(`${dateUtc}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return dateUtc;
