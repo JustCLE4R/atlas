@@ -11,7 +11,9 @@
 #   docker compose -f deploy/docker-compose.yml restart atlas
 #
 # Cloudflare Tunnel (host systemd `cloudflared`) routes https://status.yudistira.dev
-# to http://127.0.0.1:2424. Port 2424 is bound strictly to 127.0.0.1.
+# to http://127.0.0.1:2424. Port 2424 is also published on all interfaces so the
+# page is reachable from the LAN (http://<server-lan-ip>:2424). Never forward
+# 2424 on the router: Docker-published ports bypass ufw, so the NAT is the boundary.
 
 name: atlas
 
@@ -26,7 +28,7 @@ services:
     init: true
     stop_grace_period: 15s
     ports:
-      - "127.0.0.1:2424:3000"
+      - "2424:3000"
     env_file:
       - path: ../.env
         required: false

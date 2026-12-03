@@ -18,9 +18,11 @@
 - **Decision:** Export `ATLAS_API_BASE_PATH` from `@atlas/shared/constants` while importing DTO types (`import type { StatusResponse } from '@atlas/shared'`) as erased TypeScript types.
 - **Why:** Importing from the barrel `@atlas/shared` pulled the Zod runtime (~25 kB gzip) into the browser bundle. Splitting constants keeps the initial frontend JS bundle at **~73.5 kB gzip**, well below the 100 kB budget.
 
-## D5 — Strict localhost port `127.0.0.1:2424:3000`
-- **Decision:** Bind host port `2424` strictly to `127.0.0.1` in `deploy/docker-compose.yml`.
-- **Why:** Confirmed free on the server; only the host `cloudflared` tunnel needs to reach Atlas.
+## D5 — Host port `2424:3000`, reachable from the LAN
+- **Original decision:** Bind host port `2424` strictly to `127.0.0.1`, since only the host `cloudflared` tunnel needed to reach Atlas.
+- **Revised decision:** Publish `2424:3000` on all interfaces so the status page is reachable from the home LAN (`http://<server-lan-ip>:2424`). `cloudflared` still targets `127.0.0.1:2424`.
+- **Why:** Direct LAN access to the status page, independent of Cloudflare. The API is public and read-only; the heartbeat endpoint requires a bearer token.
+- **Trade-offs:** Docker-published ports bypass `ufw`, so the router's NAT is the only boundary: `2424` must never be port-forwarded. LAN clients bypass Cloudflare and can spoof `CF-Connecting-IP` to evade the per-IP rate limit (acceptable on a trusted home network). If the host is ever directly internet-facing, publish `127.0.0.1:2424:3000` plus `<lan-ip>:2424:3000` instead (see `docs/deployment.md`).
 
 ## D6 — No admin UI or login in v1
 - **Decision:** Keep v1 read-only with config-as-code in `config/monitors.yaml`, matching Rhea's no-auth philosophy.

@@ -47,11 +47,24 @@ Verify locally on the server:
 
 ```bash
 docker compose -f deploy/docker-compose.yml ps                 # STATUS: Up ... (healthy)
-ss -tlnp | grep 2424                                           # 127.0.0.1:2424 only
+ss -tlnp | grep 2424                                           # 0.0.0.0:2424 (LAN access, see below)
 curl -s http://127.0.0.1:2424/api/v1/health                    # {"status":"ok","service":"atlas",...}
 curl -s http://127.0.0.1:2424/api/v1/status | head -c 300
 curl -I http://127.0.0.1:2424/badge/rhea-api.svg               # 200 image/svg+xml, max-age=60
 ```
+
+### LAN access
+
+Port `2424` is published on all interfaces, so any device on the home network can open `http://<server-lan-ip>:2424` (find the IP with `hostname -I`). Cloudflare Tunnel still targets `127.0.0.1:2424`.
+
+- **Never port-forward `2424` on the router.** Docker inserts its own iptables rules for published ports, which bypass `ufw`, so the router's NAT is what keeps the port off the internet. Check from outside your network (e.g. phone on mobile data) that `http://<public-ip>:2424` does not load.
+- If the server ever gets a public IP directly, or sits on an untrusted network, bind to the LAN address only. `cloudflared` then needs that address too, so publish both:
+  ```yaml
+  ports:
+    - "127.0.0.1:2424:3000"
+    - "192.168.1.10:2424:3000"   # the server's LAN IP
+  ```
+- Direct LAN requests skip Cloudflare, so a client could send its own `CF-Connecting-IP` header and dodge the per-IP rate limit. That is acceptable on a trusted home network.
 
 ### Updating
 

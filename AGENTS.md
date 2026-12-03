@@ -14,7 +14,7 @@ runtime dependencies (no MySQL, no Redis, no Nginx). **Read this file fully befo
 | Shared (`shared/`) | Zod contracts (`api.ts`, `status.ts`, `config.ts`, `constants.ts`) consumed by backend & frontend |
 | Backend (`backend/`) | Fastify 5 API, `node:sqlite` WAL storage + 30d/400d retention, pure domain logic, HTTP/heartbeat checker & scheduler, Discord webhook + external heartbeat, SVG badges |
 | Frontend (`frontend/`) | Celestial status page (Vite 8 + React 19 + Tailwind v4, Zero-FOUC dark/light, 90d bar, 24h sparklines, ~73.5 kB gzip JS) |
-| Deployment (`deploy/`) | Multi-stage `node:24-slim` Dockerfile + `deploy/docker-compose.yml` (`127.0.0.1:2424:3000`, SQLite on host `/mnt/data/atlas`, external `atlas_net`) |
+| Deployment (`deploy/`) | Multi-stage `node:24-slim` Dockerfile + `deploy/docker-compose.yml` (`2424:3000`, LAN-reachable, SQLite on host `/mnt/data/atlas`, external `atlas_net`) |
 | Quality gate | `pnpm check` green (45 backend tests, 4 frontend tests, 0 lint warnings) |
 
 **Out of scope for v1:** admin UI or login, multi-user accounts, email/SMS/Telegram alerts from Atlas,
@@ -38,7 +38,7 @@ TCP/ping/DNS/TLS checks, maintenance windows, multi-region probes, status-page s
 5. **Independent storage.** Use local SQLite (WAL mode) on the host data disk (`/mnt/data/atlas`, bind-mounted to `/app/data`). Never depend on aaPanel MySQL
    (and never touch the host's `minecraft` database) or Redis.
 6. **Single origin & single container.** Fastify serves `/api/v1/*`, `/badge/:id.svg`, and the built static
-   frontend on one port (`127.0.0.1:2424:3000`). Never create a two-level subdomain (`api.status.yudistira.dev`).
+   frontend on one port (`2424:3000`, published for LAN access; Cloudflare Tunnel targets `127.0.0.1:2424`; never port-forward it on the router). Never create a two-level subdomain (`api.status.yudistira.dev`).
 7. **Bundle & memory budgets.** Keep initial frontend JS under **100 kB gzip** (no third-party scripts,
    fonts, or CDNs) and backend idle memory under **~100 MB RAM**.
 8. **Verify before claiming done.** `pnpm check` (typecheck + lint `--max-warnings 0` + test + build)
@@ -64,7 +64,7 @@ TCP/ping/DNS/TLS checks, maintenance windows, multi-region probes, status-page s
 ├── config/
 │   └── monitors.yaml           # Declarative monitor definitions (validated with Zod at startup)
 ├── deploy/
-│   └── docker-compose.yml      # Production compose (127.0.0.1:2424:3000, /mnt/data/atlas, atlas_net)
+│   └── docker-compose.yml      # Production compose (2424:3000 LAN, /mnt/data/atlas, atlas_net)
 ├── docs/
 │   ├── plan.md                 # Implementation plan
 │   ├── architecture.md         # Runtime architecture, scheduler, storage, security
