@@ -124,7 +124,7 @@ pnpm dev         # backend (:3000) + frontend (:5173)
 
 ## ➕ How to Add a Service
 
-Monitors are declared in [`config/monitors.yaml`](config/monitors.yaml) and validated with Zod at startup. Add an entry and redeploy:
+Monitors are declared in [`config/monitors.yaml`](config/monitors.yaml) and validated with Zod at startup. The file is bind-mounted in production, so add an entry, `git pull` on the server, and run `docker compose -f deploy/docker-compose.yml restart atlas` (no rebuild):
 
 ```yaml
   # HTTP check (pull)

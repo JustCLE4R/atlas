@@ -1,6 +1,6 @@
 # Deployment Guide (`status.yudistira.dev`)
 
-Atlas runs as a single hardened Docker container (`node:24-slim`) backed by a local SQLite volume (`atlas_data`). It does **not** use aaPanel's MySQL, Redis, or Nginx.
+Atlas runs as a single hardened Docker container (`node:24-slim`) backed by a local SQLite volume (`atlas_data`). It does **not** use aaPanel's MySQL, Redis, or Nginx. Monitor definitions are read from the repo checkout on the server (`config/monitors.yaml`, bind-mounted read-only), so they can change without rebuilding the image.
 
 ## 1. One-time server setup
 
@@ -41,6 +41,16 @@ curl -s http://127.0.0.1:2424/api/v1/health                    # {"status":"ok",
 curl -s http://127.0.0.1:2424/api/v1/status | head -c 300
 curl -I http://127.0.0.1:2424/badge/rhea-api.svg               # 200 image/svg+xml, max-age=60
 ```
+
+### Updating
+
+| What changed | Command |
+| --- | --- |
+| `config/monitors.yaml` only | `git pull && docker compose -f deploy/docker-compose.yml restart atlas` |
+| `.env` (with or without monitors) | `docker compose -f deploy/docker-compose.yml up -d` |
+| Code, `Dockerfile` or dependencies | `git pull && docker compose -f deploy/docker-compose.yml up -d --build` |
+
+`deploy/docker-compose.yml` mounts `../config/monitors.yaml`, which Compose resolves relative to the `deploy/` folder, i.e. `config/monitors.yaml` in this checkout. The file must exist and be readable by the container's `node` user (a normal `git clone` is fine). After a monitor change, check `docker logs --tail 20 atlas`: an invalid file makes Atlas exit with a field-level error, and the restart policy keeps retrying until the file is fixed.
 
 ## 3. Cloudflare Tunnel route
 

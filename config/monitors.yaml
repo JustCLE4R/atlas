@@ -1,5 +1,6 @@
 # Atlas monitor definitions.
-# Validated with Zod at startup. Adding a service = adding one entry here and redeploying.
+# Validated with Zod at startup. Bind-mounted read-only in production: after a change,
+# `git pull` on the server and `docker compose -f deploy/docker-compose.yml restart atlas`.
 # See docs/adding-a-monitor.md for copy-paste examples (HTTP and heartbeat).
 
 defaults:

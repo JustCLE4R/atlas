@@ -24,3 +24,10 @@
 
 ## D6 — No admin UI or login in v1
 - **Decision:** Keep v1 read-only with config-as-code in `config/monitors.yaml`, matching Rhea's no-auth philosophy.
+
+## D7 — Bind-mount `config/monitors.yaml` read-only in production
+- **Context:** The Dockerfile copies `config/monitors.yaml` into the image and Atlas reads it once at startup, so every monitor change required a full `up -d --build` (dependency install + frontend and backend builds).
+- **Decision:** `deploy/docker-compose.yml` bind-mounts `../config/monitors.yaml` from the server's repo checkout to `/app/config/monitors.yaml:ro`. The image keeps its baked-in copy as a fallback for running it without Compose.
+- **Why:** Monitor changes become `git pull` + `docker compose restart atlas` (seconds, no build). Restarts are safe because state is restored from SQLite without false alerts, and the read-only mount fits the read-only container filesystem.
+- **Trade-offs:** Config still needs a restart (no hot reload). Editing the file directly on the server lets it drift from git, so changes should go through the repo and `pnpm test`. A missing file on the host would make Docker create a directory in its place and Atlas would fail at startup.
+- **Rejected:** Moving monitor definitions or storage to aaPanel MySQL (see golden rule 5 in `AGENTS.md`): it would make the monitor depend on infrastructure it should be able to report on.

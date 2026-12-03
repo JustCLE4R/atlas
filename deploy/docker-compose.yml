@@ -6,6 +6,9 @@
 # Deploy / redeploy:
 #   docker compose -f deploy/docker-compose.yml up -d --build
 #
+# Apply a config/monitors.yaml change (no rebuild; the file is bind-mounted):
+#   docker compose -f deploy/docker-compose.yml restart atlas
+#
 # Cloudflare Tunnel (host systemd `cloudflared`) routes https://status.yudistira.dev
 # to http://127.0.0.1:2424. Port 2424 is bound strictly to 127.0.0.1.
 
@@ -34,6 +37,10 @@ services:
       MONITORS_CONFIG_PATH: /app/config/monitors.yaml
     volumes:
       - atlas_data:/app/data
+      # Bind mount from the repo checkout (path is relative to this file's folder,
+      # so it resolves to <repo>/config/monitors.yaml). Read-only; replaces the
+      # copy baked into the image so monitor changes only need a restart.
+      - ../config/monitors.yaml:/app/config/monitors.yaml:ro
     networks:
       - atlas_net
     cpus: "0.5"

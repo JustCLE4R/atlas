@@ -2,7 +2,27 @@
 
 Monitors live in [`config/monitors.yaml`](../config/monitors.yaml). Atlas validates the file with Zod at startup and exits with a clear field-level error if anything is invalid.
 
-Adding a new service takes under 2 minutes: edit `config/monitors.yaml`, commit, and redeploy.
+Adding a new service takes under 2 minutes, with no image rebuild. See [Applying a change](#applying-a-change) below.
+
+## Applying a change
+
+In production, `deploy/docker-compose.yml` bind-mounts the server's checkout of `config/monitors.yaml` into the container (read-only). Atlas reads the file once at startup, so any add, edit or removal takes effect after a restart:
+
+```bash
+# 1. Locally: edit config/monitors.yaml, then validate it (the test suite loads the real file)
+pnpm test
+
+# 2. Commit and push, then on the server:
+git pull
+docker compose -f deploy/docker-compose.yml restart atlas
+
+# 3. Confirm it started cleanly (an invalid file makes Atlas exit with a field-level error)
+docker logs --tail 20 atlas
+```
+
+If you also changed `.env` (for example a new heartbeat token), run `docker compose -f deploy/docker-compose.yml up -d` instead of `restart`: `restart` does not reload environment variables.
+
+Keep the `id` stable when editing a monitor. History, uptime and the badge URL are keyed by it; changing the `id` starts the monitor from scratch.
 
 ## HTTP monitor (pull)
 
@@ -44,7 +64,9 @@ For cron jobs, backup scripts, or internal tasks that cannot be probed over HTTP
 ATLAS_HB_BACKUP_TOKEN=generate-a-long-random-secret
 ```
 
-3. Call Atlas at the end of your job:
+3. Apply both changes with `docker compose -f deploy/docker-compose.yml up -d` (not `restart`, so the new token is loaded).
+
+4. Call Atlas at the end of your job:
 
 ```bash
 # On success:
@@ -58,7 +80,13 @@ curl -fsS -X POST "https://status.yudistira.dev/api/v1/heartbeat/nightly-backup?
 
 ## Removing a monitor
 
-Delete the entry from `config/monitors.yaml` (or set `enabled: false`). It disappears from the public status page immediately, while its historical records remain intact in SQLite.
+| Goal | Change |
+| --- | --- |
+| Stop checking and hide it, but keep the entry for later | `enabled: false` |
+| Keep it on the page but stop checks and alerts (e.g. maintenance) | `paused: true`. Paused time is excluded from uptime. |
+| Remove it for good | Delete the entry |
+
+Then restart Atlas (see [Applying a change](#applying-a-change)). The monitor disappears from the public status page after the restart; its historical records stay in SQLite.
 
 ## "Watched by Atlas" README badges
 
