@@ -1,5 +1,6 @@
 import { Monitor, Moon, RefreshCw, Sun } from 'lucide-react';
 import type { ThemePreference } from '../lib/theme';
+import { AtlasLogo } from './AtlasLogo';
 
 interface HeaderProps {
   theme: ThemePreference;
@@ -23,20 +24,7 @@ export function Header({ theme, onThemeChange, onRefresh, refreshing }: HeaderPr
           className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--atlas-border)] bg-[var(--atlas-surface)] shadow-xs"
           aria-hidden="true"
         >
-          <svg viewBox="0 0 40 40" className="h-7 w-7" fill="none">
-            <ellipse
-              cx="20"
-              cy="21"
-              rx="16"
-              ry="5.5"
-              transform="rotate(-20 20 21)"
-              stroke="var(--atlas-accent)"
-              strokeWidth="1.8"
-              strokeOpacity="0.65"
-            />
-            <circle cx="20" cy="20" r="6.5" fill="var(--atlas-accent)" />
-            <circle cx="31.5" cy="13.5" r="2.1" fill="var(--atlas-up-bar)" />
-          </svg>
+          <AtlasLogo className="h-7 w-7" />
         </span>
         <div>
           <div className="flex items-center gap-2">

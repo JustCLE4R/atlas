@@ -9,6 +9,17 @@ defaults:
   degradedThreshold: 2   # "degraded" checks since the last OK check before "degraded"
 
 monitors:
+  # --- Portfolio (yudistira.dev) ---------------------------------------------
+  - id: portfolio
+    name: Portfolio
+    group: yudistira.dev
+    kind: http
+    url: https://yudistira.dev/
+    intervalSeconds: 60
+    timeoutMs: 10000
+    expectedStatus: [200]
+    public: true
+
   # --- Rhea (tools.yudistira.dev) --------------------------------------------
   - id: rhea-web
     name: Website
@@ -41,15 +52,15 @@ monitors:
     jsonStatusField: status
     public: true
 
-  # --- Portfolio (yudistira.dev) ---------------------------------------------
-  - id: portfolio
-    name: Portfolio
-    group: yudistira.dev
+  # --- teleHook --------------------------------------------------------------
+  - id: telehook
+    name: Alert API
+    group: teleHook
     kind: http
-    url: https://yudistira.dev/
+    url: https://telehook.yudistira.dev/health
     intervalSeconds: 60
     timeoutMs: 10000
-    expectedStatus: [200]
+    jsonStatusField: status
     public: true
 
   # --- Apps ------------------------------------------------------------------
@@ -100,14 +111,3 @@ monitors:
     timeoutMs: 10000
     public: true
     enabled: false
-
-  # --- teleHook (public URL: checks the full Cloudflare -> app path) ----------
-  - id: telehook
-    name: Alert API
-    group: teleHook
-    kind: http
-    url: https://telehook.yudistira.dev/health
-    intervalSeconds: 60
-    timeoutMs: 10000
-    jsonStatusField: status
-    public: true

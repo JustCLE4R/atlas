@@ -1,14 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Planet and ring share one centre (32,32). Ring: rx 25, ry 8, tilted -22deg. -->
   <rect width="64" height="64" rx="16" fill="#0b1020"/>
-  <ellipse cx="32" cy="34" rx="24" ry="8.5" transform="rotate(-22 32 34)" stroke="#818cf8" stroke-width="2.6" stroke-opacity="0.75"/>
-  <circle cx="32" cy="32" r="11" fill="url(#m)"/>
-  <path d="M12.5 41.5C19.5 43.2 33 41 44.5 35.8C50.2 33.2 53.5 30.2 54.4 27.7" stroke="#c7d2fe" stroke-width="2.6" stroke-linecap="round"/>
-  <circle cx="49" cy="21" r="2.8" fill="#34d399"/>
   <defs>
-    <radialGradient id="m" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(28 27) rotate(45) scale(18)">
+    <radialGradient id="planet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(27.5 26.5) rotate(45) scale(19)">
       <stop stop-color="#e0e7ff"/>
-      <stop offset="0.55" stop-color="#6366f1"/>
-      <stop offset="1" stop-color="#1e1b4b"/>
+      <stop offset="0.5" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#4338ca"/>
     </radialGradient>
+    <clipPath id="over-planet"><circle cx="32" cy="32" r="13.5"/></clipPath>
+    <!-- Along the ring's long axis: the bright front fades out toward both ends, letting the
+         back ring underneath show through, so the colour blends instead of switching. -->
+    <linearGradient id="ring-front" gradientUnits="userSpaceOnUse" x1="8.82" y1="41.37" x2="55.18" y2="22.63">
+      <stop offset="0" stop-color="#c7d2fe" stop-opacity="0"/>
+      <stop offset="0.32" stop-color="#c7d2fe"/>
+      <stop offset="0.68" stop-color="#c7d2fe"/>
+      <stop offset="1" stop-color="#c7d2fe" stop-opacity="0"/>
+    </linearGradient>
   </defs>
+  <!-- Back half of the ring (the planet covers its middle). -->
+  <ellipse cx="32" cy="32" rx="25" ry="8" transform="rotate(-22 32 32)" stroke="#818cf8" stroke-width="3" stroke-opacity="0.6"/>
+  <circle cx="32" cy="32" r="12" fill="url(#planet)"/>
+  <!-- Front half: the exact lower half of the same ellipse. Where it crosses the planet, a
+       dark gap separates the two so the ring reads as passing in front. -->
+  <path d="M8.82 41.37A25 8 -22 0 0 55.18 22.63" stroke="#0b1020" stroke-width="6" clip-path="url(#over-planet)"/>
+  <path d="M8.82 41.37A25 8 -22 0 0 55.18 22.63" stroke="url(#ring-front)" stroke-width="3"/>
+  <!-- Moon on the ring (status "up" green), cut out from the ring for contrast. -->
+  <circle cx="51.74" cy="20.38" r="3.8" fill="#34d399" stroke="#0b1020" stroke-width="1.6"/>
 </svg>

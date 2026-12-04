@@ -22,6 +22,7 @@
   --atlas-unknown: #64748b;
   --atlas-unknown-bar: #cbd5e1;
   --atlas-ring-stroke: rgba(79, 70, 229, 0.14);
+  --atlas-logo-ring-front: #3730a3;
 }
 
 .dark {
@@ -44,6 +45,7 @@
   --atlas-unknown: #94a3b8;
   --atlas-unknown-bar: #25304d;
   --atlas-ring-stroke: rgba(129, 140, 248, 0.18);
+  --atlas-logo-ring-front: #c7d2fe;
 }
 
 html {
