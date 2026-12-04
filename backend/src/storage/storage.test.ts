@@ -129,6 +129,28 @@ describe('SQLite storage & repository', () => {
     expect(rollups[0]?.p95LatencyMs).toBe(91.2);
   });
 
+  it('lists ongoing incidents first, then newest first', () => {
+    const handle = openDatabase(':memory:');
+    dbsToClose.push(handle);
+    const repo = new AtlasRepository(handle.db);
+    const open = (monitorId: string, startedAt: number) =>
+      repo.openIncident({ monitorId, monitorName: monitorId, monitorGroup: 'Test', startedAt, initialError: 'x' });
+
+    open('old-ongoing', 1000); // started first, still ongoing
+    open('resolved-a', 2000);
+    repo.closeIncident('resolved-a', 2500);
+    open('newer-ongoing', 3000);
+    open('resolved-b', 4000);
+    repo.closeIncident('resolved-b', 4500);
+
+    expect(repo.listIncidentsSince(0).map((i) => i.monitorId)).toEqual([
+      'newer-ongoing',
+      'old-ongoing',
+      'resolved-b',
+      'resolved-a',
+    ]);
+  });
+
   it('prunes raw checks older than 30 days and daily rollups older than 400 days', () => {
     const handle = openDatabase(':memory:');
     dbsToClose.push(handle);

@@ -280,13 +280,14 @@ export class AtlasRepository {
     return row ? mapIncidentRow(row) : null;
   }
 
+  /** Ongoing incidents first, then the rest; newest first within each. */
   listIncidentsSince(sinceMs: number, allowedMonitorIds?: Set<string>): IncidentRecord[] {
     const rows = this.db
       .prepare(
         `SELECT id, monitor_id, monitor_name, monitor_group, started_at, ended_at, initial_error
          FROM incidents
          WHERE started_at >= ? OR ended_at IS NULL OR ended_at >= ?
-         ORDER BY started_at DESC`,
+         ORDER BY (ended_at IS NULL) DESC, started_at DESC`,
       )
       .all(sinceMs, sinceMs) as Record<string, unknown>[];
 

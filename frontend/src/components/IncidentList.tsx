@@ -1,12 +1,24 @@
 import type { Incident } from '@atlas/shared';
-import { CheckCircle2, Flame } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Flame } from 'lucide-react';
+import { useState } from 'react';
 import { formatDurationSeconds, formatLocalTime } from '../lib/format';
+
+/** How many of the most recent incidents show before "Show more". Ongoing ones always show. */
+export const INCIDENTS_COLLAPSED_COUNT = 10;
 
 interface IncidentListProps {
   incidents: readonly Incident[];
 }
 
 export function IncidentList({ incidents }: IncidentListProps) {
+  const [expanded, setExpanded] = useState(false);
+  // Incidents arrive newest first; keep that order and never hide an ongoing one.
+  const visible = expanded
+    ? incidents
+    : incidents.filter((inc, i) => inc.ongoing || i < INCIDENTS_COLLAPSED_COUNT);
+  const hiddenCount = incidents.length - visible.length;
+  const canToggle = expanded ? visible.length > INCIDENTS_COLLAPSED_COUNT : hiddenCount > 0;
+
   return (
     <section aria-labelledby="incidents-heading" className="space-y-3">
       <div className="flex items-center justify-between px-1">
@@ -27,8 +39,8 @@ export function IncidentList({ incidents }: IncidentListProps) {
           <span>No incidents recorded in the past 30 days.</span>
         </div>
       ) : (
-        <ol className="space-y-2.5">
-          {incidents.map((inc) => (
+        <ol id="incident-list" className="space-y-2.5">
+          {visible.map((inc) => (
             <li
               key={inc.id}
               className="rounded-xl border border-[var(--atlas-border)] bg-[var(--atlas-surface)] p-4"
@@ -74,6 +86,28 @@ export function IncidentList({ incidents }: IncidentListProps) {
           ))}
         </ol>
       )}
+
+      {canToggle ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          aria-controls="incident-list"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--atlas-border)] bg-[var(--atlas-surface)] px-4 py-2.5 text-xs font-medium text-[var(--atlas-text-muted)] transition-colors hover:text-[var(--atlas-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--atlas-accent)]"
+        >
+          {expanded ? (
+            <>
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              Show fewer
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              Show {hiddenCount} more
+            </>
+          )}
+        </button>
+      ) : null}
     </section>
   );
 }
