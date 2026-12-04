@@ -101,14 +101,13 @@ monitors:
     public: true
     enabled: false
 
-  # --- teleHook (disabled until status code / auth proxy behavior confirmed) --
+  # --- teleHook (public URL: checks the full Cloudflare -> app path) ----------
   - id: telehook
     name: Alert API
     group: teleHook
     kind: http
-    url: https://telehook.yudistira.dev/
+    url: https://telehook.yudistira.dev/health
     intervalSeconds: 60
     timeoutMs: 10000
-    # If behind an auth proxy that returns 401, set: expectedStatus: [200, 401]
+    jsonStatusField: status
     public: true
-    enabled: false
