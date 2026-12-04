@@ -33,7 +33,8 @@ Review `.env`:
   ```env
   ATLAS_ALERTS_ENABLED=true
   DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
-  # Optional: DISCORD_MENTION=@here
+  # Optional, pings on down alerts only: <@USER_ID>, <@&ROLE_ID> or @here
+  # DISCORD_MENTION=<@123456789012345678>
   ```
 - Set `ATLAS_EXTERNAL_HEARTBEAT_URL` (see section 4 below).
 

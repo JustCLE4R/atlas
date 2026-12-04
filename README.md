@@ -178,7 +178,7 @@ Route `status.yudistira.dev` in Cloudflare Tunnel to `http://127.0.0.1:2424`. Se
 | `DEGRADED_THRESHOLD` | `2` | "Degraded" checks since the last OK check before marking a monitor degraded |
 | `ATLAS_ALERTS_ENABLED` | `false` | Set `true` to send Discord webhook alerts (TODO when ready) |
 | `DISCORD_WEBHOOK_URL` | *(empty)* | Secret Discord webhook URL (never logged) |
-| `DISCORD_MENTION` | *(empty)* | Optional mention on `down` alerts only |
+| `DISCORD_MENTION` | *(empty)* | Optional mention on `down` alerts only: `<@USER_ID>`, `<@&ROLE_ID>` or `@here` |
 | `ALERT_DEGRADED_ENABLED` | `true` | Send alerts on `degraded` transitions |
 | `ALERT_REMINDER_HOURS` | `6` | Re-notify while down (`0` disables) |
 | `ATLAS_EXTERNAL_HEARTBEAT_URL` | *(empty)* | External dead-man's-switch URL (e.g. healthchecks.io) |
